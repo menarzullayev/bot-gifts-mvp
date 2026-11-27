@@ -1,0 +1,49 @@
+{
+  "set": {
+    "title": "Auto Emoji MVP Test",
+    "short_name": "auto_emoji_mvp_test1",
+    "id": 7766708031303188494,
+    "count": 3,
+    "emojis": true,
+    "animated": false,
+    "videos": false
+  },
+  "items": [
+    {
+      "id": 5251602726390897523,
+      "emoji": "⭐",
+      "mime": "application/x-tgsticker",
+      "size_bytes": 839,
+      "w": 512,
+      "h": 512,
+      "duration": null,
+      "is_custom_emoji": true,
+      "free": false,
+      "dc_id": 2
+    },
+    {
+      "id": 5251513769028264255,
+      "emoji": "⭐",
+      "mime": "application/x-tgsticker",
+      "size_bytes": 2470,
+      "w": 512,
+      "h": 512,
+      "duration": null,
+      "is_custom_emoji": true,
+      "free": false,
+      "dc_id": 2
+    },
+    {
+      "id": 5251209487775210786,
+      "emoji": "⭐",
+      "mime": "application/x-tgsticker",
+      "size_bytes": 2506,
+      "w": 512,
+      "h": 512,
+      "duration": null,
+      "is_custom_emoji": true,
+      "free": false,
+      "dc_id": 2
+    }
+  ]
+}

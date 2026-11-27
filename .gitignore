@@ -1,0 +1,29 @@
+# Maxfiy — hech qachon commit qilmang!
+config.py
+*.session
+*.session-journal
+venv/
+__pycache__/
+*.pyc
+
+# added by workspace migration
+.env
+.env.*
+!.env.example
+*.session.txt
+session.txt
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-*
+*.bak
+*.bak-*
+*.log
+.venv/
+.venv-win/
+node_modules/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.next/

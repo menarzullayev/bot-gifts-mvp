@@ -1,0 +1,117 @@
+===== StickerSet (set) RAW =====
+{
+    "_": "types.StickerSet",
+    "id": 2013469458487574086,
+    "access_hash": -4625510049736347332,
+    "title": "@UKTAMOVDESIGN",
+    "short_name": "UKTAMOVANIMATED",
+    "count": 65,
+    "hash": 1000485945,
+    "archived": false,
+    "official": false,
+    "masks": false,
+    "emojis": true,
+    "text_color": false,
+    "channel_emoji_status": false,
+    "creator": false,
+    "thumbs": []
+}
+
+===== Document #1 RAW =====
+{
+    "_": "types.Document",
+    "id": 5197292972307157505,
+    "access_hash": 6696000898960844322,
+    "file_reference": "b'\\x00j\\x1cD\\x02\\xe1\\xa5\\xb6\\xfd;\\x8eS\\xd3\\xf7>\\x87%\\xf3 \\xa9\\x0f'",
+    "date": 1778665611,
+    "mime_type": "application/x-tgsticker",
+    "size": 3992,
+    "dc_id": 2,
+    "attributes": [
+        {
+            "_": "types.DocumentAttributeImageSize",
+            "w": 512,
+            "h": 512
+        },
+        {
+            "_": "types.DocumentAttributeCustomEmoji",
+            "alt": "⭐",
+            "stickerset": {
+                "_": "types.InputStickerSetID",
+                "id": 2013469458487574086,
+                "access_hash": -4625510049736347332
+            },
+            "free": false,
+            "text_color": false
+        },
+        {
+            "_": "types.DocumentAttributeFilename",
+            "file_name": "AnimatedSticker.tgs"
+        }
+    ],
+    "thumbs": [
+        {
+            "_": "types.PhotoPathSize",
+            "type": "j",
+            "bytes": "b'\\x0b\\x08\\xae\\x02\\xdcGBt\\x86uCCKEH\\x08\\x80I\\x05\\x81\\x80\\x89\\x06C\\x8a\\x04B\\x82\\x80\\x85\\x88\\x07\\x83\\x89\\x06A\\x89n\\x84v\\x84\\xf3\\xcc\\x1a\\x01\\xae\\x02\\xdcu\\x80v\\x8cwk\\x81g\\x81G\\t\\x81K\\x08\\x80\\x7f\\x8ck\\x87\\x01k\\x85\\x80\\xa4D\\xa5\\x84\\x82\\x92\\x80\\x93\\tD\\x94\\x00O\\x83b\\x80r\\x80\\xf3\\xcc(\\x08\\xae\\x02\\xdcG\\x02\\x8avbvI\\x01\\x80`\\x80F\\x05\\x80I\\x07\\x80aTM\\x05\\x95M\\x05\\x89\\x80\\x88\\x06D\\x88\\x07\\x83\\x8b\\xbd\\x8b\\x99\\x03\\x81\\x9f\\x05B\\x8bm\\x85v\\x85\\xf3\\xcc\\x12\\x01\\x99\\x07\\xdc_\\x83}KG\\x08crG\\x01\\x98P\\x04\\x8a\\x04M\\x02\\x88\\x02\\xa1\\xbd\\x8f\\tZ\\x90\\x07'"
+        },
+        {
+            "_": "types.PhotoSize",
+            "type": "m",
+            "w": 128,
+            "h": 128,
+            "size": 2612
+        }
+    ],
+    "video_thumbs": []
+}
+
+===== Document #2 RAW =====
+{
+    "_": "types.Document",
+    "id": 5197683118546393364,
+    "access_hash": -4503056086848136479,
+    "file_reference": "b'\\x00j\\x1cD\\x02Q\\xd44\\x9f\\x89N\\xb0\\x1f\\xf9\\xe4\\xd9J\\xc53}j'",
+    "date": 1778665611,
+    "mime_type": "application/x-tgsticker",
+    "size": 10459,
+    "dc_id": 2,
+    "attributes": [
+        {
+            "_": "types.DocumentAttributeImageSize",
+            "w": 512,
+            "h": 512
+        },
+        {
+            "_": "types.DocumentAttributeCustomEmoji",
+            "alt": "⭐",
+            "stickerset": {
+                "_": "types.InputStickerSetID",
+                "id": 2013469458487574086,
+                "access_hash": -4625510049736347332
+            },
+            "free": false,
+            "text_color": false
+        },
+        {
+            "_": "types.DocumentAttributeFilename",
+            "file_name": "AnimatedSticker.tgs"
+        }
+    ],
+    "thumbs": [
+        {
+            "_": "types.PhotoPathSize",
+            "type": "j",
+            "bytes": "b'\\x19\\x04\\xb1\\x04\\xdc\\\\\\x80yAH\\x05EJAG\\x07LF\\x08]\\x92_\\x90\\x05]\\x93\\t[\\x8d\\x80\\x8b\\x05\\x8a\\x8b\\x04\\x9eC\\x9cM\\t\\x9fP\\x00\\x9f\\xf3\\xcc\\x1e\\x06\\xaa\\x04\\xdcD\\x81HBJEIMTM\\x04WO\\x08\\x80CAYDZiQb\\xa2e\\xbbB\\x8aC\\x94D\\x9dC\\x92B\\x88\\x04Q\\x89\\x03T\\x8cG\\x07F\\x06H\\x08\\x7fR\\x85H\\x02\\xaeI\\x06\\xa8ME\\x88K\\x07\\x8aM\\x07\\x83P\\x85_\\x87o\\x81FnDl[\\x80D\\xab\\x94\\xae\\x8f\\x81B\\x81F\\x84G\\x92E\\x8c\\x06\\x91\\x8f\\x02\\x95\\x8c\\x81\\x99\\x82\\xa4\\x85\\x84\\x81\\x82\\x87\\x83\\x88\\x93\\x88\\x98D\\x9eI\\x8aG\\x8c\\x01Q\\x8e\\x02T\\x8eB\\xaeP\\xb2\\x83\\x81\\x83\\xb1R\\xb1P\\x82\\x98a\\x90n\\x9b\\x80\\x81\\x89\\x86\\t\\x8d\\x89\\x03\\x82\\x8f\\x97\\x89\\x02\\x84\\x89\\x07O\\x85I\\x04lI\\x07iO\\x8c\\x7f\\x86\\x06H\\x00\\x86\\x06'"
+        },
+        {
+            "_": "types.PhotoSize",
+            "type": "m",
+            "w": 128,
+            "h": 128,
+            "size": 4462
+        }
+    ],
+    "video_thumbs": []
+}
+

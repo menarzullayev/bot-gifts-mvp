@@ -1,0 +1,108 @@
+===== StickerSet (set) RAW =====
+{
+    "_": "types.StickerSet",
+    "id": 7766708031303188494,
+    "access_hash": 3418716329358842313,
+    "title": "Auto Emoji MVP Test",
+    "short_name": "auto_emoji_mvp_test1",
+    "count": 3,
+    "hash": 1080935685,
+    "archived": false,
+    "official": false,
+    "masks": false,
+    "emojis": true,
+    "text_color": false,
+    "channel_emoji_status": false,
+    "creator": true,
+    "installed_date": 1780238276,
+    "thumbs": []
+}
+
+===== Document #1 RAW =====
+{
+    "_": "types.Document",
+    "id": 5251602726390897523,
+    "access_hash": -7565339089010649820,
+    "file_reference": "b'\\x00j\\x1cG\\xd6\\xd1\\xe6v\\x1e-f\\xc1\\x98\\xb1\\xa4\\x07\\x1d\\xa4\\xa1\\xe6\\x9d'",
+    "date": 1780238276,
+    "mime_type": "application/x-tgsticker",
+    "size": 839,
+    "dc_id": 2,
+    "attributes": [
+        {
+            "_": "types.DocumentAttributeImageSize",
+            "w": 512,
+            "h": 512
+        },
+        {
+            "_": "types.DocumentAttributeCustomEmoji",
+            "alt": "⭐",
+            "stickerset": {
+                "_": "types.InputStickerSetID",
+                "id": 7766708031303188494,
+                "access_hash": 3418716329358842313
+            },
+            "free": false,
+            "text_color": false
+        },
+        {
+            "_": "types.DocumentAttributeFilename",
+            "file_name": "AnimatedSticker.tgs"
+        }
+    ],
+    "thumbs": [
+        {
+            "_": "types.PhotoSize",
+            "type": "m",
+            "w": 128,
+            "h": 128,
+            "size": 126
+        }
+    ],
+    "video_thumbs": []
+}
+
+===== Document #2 RAW =====
+{
+    "_": "types.Document",
+    "id": 5251513769028264255,
+    "access_hash": 303230987672203069,
+    "file_reference": "b'\\x00j\\x1cG\\xd6\\x9c\\xf0\\x8bMD>{\\x92\\x05\\xcf\\xda\\xb2]a3\\x0c'",
+    "date": 1780238276,
+    "mime_type": "application/x-tgsticker",
+    "size": 2470,
+    "dc_id": 2,
+    "attributes": [
+        {
+            "_": "types.DocumentAttributeImageSize",
+            "w": 512,
+            "h": 512
+        },
+        {
+            "_": "types.DocumentAttributeCustomEmoji",
+            "alt": "⭐",
+            "stickerset": {
+                "_": "types.InputStickerSetID",
+                "id": 7766708031303188494,
+                "access_hash": 3418716329358842313
+            },
+            "free": false,
+            "text_color": false
+        },
+        {
+            "_": "types.DocumentAttributeFilename",
+            "file_name": "AnimatedSticker.tgs"
+        }
+    ],
+    "thumbs": [
+        {
+            "_": "types.PhotoSize",
+            "type": "m",
+            "w": 128,
+            "h": 128,
+            "size": 126
+        }
+    ],
+    "video_thumbs": []
+}
+
