@@ -49,7 +49,7 @@ async def main():
         chat = await app.get_chat(TARGET)
         print(f"Guruh: {chat.title}  | admin-log o'qilyapti (delete-events)...")
         async for ev in app.get_chat_event_log(
-                chat.id, filters=types.ChatEventFilter(deleted_messages=True), limit=SCAN_EVENTS):
+                chat.id, filters=types.ChatEventLogFilters(message_deletions=True), limit=SCAN_EVENTS):
             n_events += 1
             msg = ev.deleted_message
             if not msg:
