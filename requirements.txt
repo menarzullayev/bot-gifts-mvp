@@ -1,2 +1,6 @@
-kurigram==2.2.28
+# Generated from uv.lock, do not edit. Change pyproject.toml, then run:
+#   uv lock && uv export --frozen --no-hashes --no-emit-project --no-header --no-annotate --no-dev -o requirements.txt
 kuricrypt==0.1.2
+kurigram==2.2.28
+pyaes==1.6.1
+python-socks==3.2.2
