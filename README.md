@@ -13,7 +13,8 @@ gifts_mvp/
 ├── config.py             # API_ID / API_HASH  (MAXFIY — bermang!)
 ├── login.py              # 1-qadam: interaktiv login (telefon + kod)
 ├── readonly_tests.py     # 2-qadam: read-only testlar
-├── requirements.txt
+├── pyproject.toml        # kutubxonalar (uv sync --frozen)
+├── uv.lock
 └── README.md
 ```
 
