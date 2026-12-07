@@ -5,10 +5,11 @@ bitta all_results.json yozadi (dashboard uchun manba). Rasm ko'rsatilmaydi.
 Ishlatish:
     ./venv/bin/python mod_scan_all.py [base_dir] [out.json]
 """
-import os
-import sys
+
 import glob
 import json
+import os
+
 import mod_detector as det
 
 # (base_papka, kalit_prefiksi) — age_college kalitlari prefikssiz (label'lar saqlanadi)
@@ -25,8 +26,11 @@ THR = det.NSFW_THRESHOLD
 
 
 def scan_folder(d):
-    files = [p for p in sorted(glob.glob(os.path.join(d, "*")))
-             if os.path.splitext(p)[1].lower() in (IMG | VID)]
+    files = [
+        p
+        for p in sorted(glob.glob(os.path.join(d, "*")))
+        if os.path.splitext(p)[1].lower() in (IMG | VID)
+    ]
     items = []
     for p in files:
         ext = os.path.splitext(p)[1].lower()
@@ -37,22 +41,25 @@ def scan_folder(d):
             r = {"raw_score": -1.0, "labels": [], "w": 0, "h": 0, "dets": []}
             print(f"   xato {os.path.basename(p)}: {type(e).__name__}")
         s = float(r.get("raw_score", 0.0))
-        items.append({
-            "file": os.path.basename(p),
-            "score": round(s, 3),
-            "is_video": isv,
-            "labels": ";".join(r.get("labels", [])),
-            "model": "detected" if s >= THR else ("zero" if s == 0 else "low"),
-            "w": r.get("w", 0),
-            "h": r.get("h", 0),
-            "dets": r.get("dets", []),
-        })
+        items.append(
+            {
+                "file": os.path.basename(p),
+                "score": round(s, 3),
+                "is_video": isv,
+                "labels": ";".join(r.get("labels", [])),
+                "model": "detected" if s >= THR else ("zero" if s == 0 else "low"),
+                "w": r.get("w", 0),
+                "h": r.get("h", 0),
+                "dets": r.get("dets", []),
+            }
+        )
     return items
 
 
 def count_files(d):
-    return sum(1 for p in glob.glob(os.path.join(d, "*"))
-               if os.path.splitext(p)[1].lower() in (IMG | VID))
+    return sum(
+        1 for p in glob.glob(os.path.join(d, "*")) if os.path.splitext(p)[1].lower() in (IMG | VID)
+    )
 
 
 def main():
@@ -72,17 +79,26 @@ def main():
             if nfiles == 0:
                 continue
             old = existing.get(key)
-            if old and old.get("path") == d and len(old.get("items", [])) == nfiles \
-                    and old["items"] and "dets" in old["items"][0]:
+            if (
+                old
+                and old.get("path") == d
+                and len(old.get("items", [])) == nfiles
+                and old["items"]
+                and "dets" in old["items"][0]
+            ):
                 folders[key] = old
                 print(f"  {key}: {nfiles} rasm (cached)")
                 continue
             items = scan_folder(d)
             det_n = sum(1 for i in items if i["model"] == "detected")
             folders[key] = {"path": d, "items": items}
-            print(f"  {key}: {len(items)} rasm | NSFW {det_n} ({100*det_n//len(items)}%)")
-    json.dump({"thr": THR, "folders": folders},
-              open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            print(f"  {key}: {len(items)} rasm | NSFW {det_n} ({100 * det_n // len(items)}%)")
+    json.dump(
+        {"thr": THR, "folders": folders},
+        open(OUT, "w", encoding="utf-8"),
+        ensure_ascii=False,
+        indent=1,
+    )
     total = sum(len(f["items"]) for f in folders.values())
     print(f"\n✅ {len(folders)} papka, {total} rasm -> {OUT}")
 

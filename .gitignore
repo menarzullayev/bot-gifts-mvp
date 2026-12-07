@@ -27,3 +27,8 @@ node_modules/
 .ruff_cache/
 .pytest_cache/
 .next/
+.pytest_cache/
+.coverage
+coverage.xml
+dist/
+build/

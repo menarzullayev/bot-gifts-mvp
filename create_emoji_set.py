@@ -9,12 +9,14 @@ Ishlatish:
 Eslatma: custom_emoji to'plamini ISHLATISH uchun Premium kerak (premium sessiya bor).
 To'plamni o'chirish: @Stickers bot -> /delpack, yoki stickers.deleteStickerSet.
 """
+
 import asyncio
 import os
 import sys
+
+from config import API_HASH, API_ID, WORKDIR
+from emoji_gen import OUT_DIR, make_text_tgs
 from pyrogram import Client, raw
-from config import API_ID, API_HASH, WORKDIR
-from emoji_gen import make_text_tgs, OUT_DIR
 
 SESSION = "premium"
 KEYWORD = "⭐"  # har bir emoji'ga biriktiriladigan kalit (reference ham ⭐)
@@ -23,17 +25,20 @@ KEYWORD = "⭐"  # har bir emoji'ga biriktiriladigan kalit (reference ham ⭐)
 async def upload_tgs(app, path):
     """.tgs faylni yuklab, InputDocument qaytaradi."""
     sent = await app.save_file(path)  # -> InputFile
-    media = await app.invoke(raw.functions.messages.UploadMedia(
-        peer=raw.types.InputPeerSelf(),
-        media=raw.types.InputMediaUploadedDocument(
-            mime_type="application/x-tgsticker",
-            file=sent,
-            attributes=[raw.types.DocumentAttributeFilename(file_name=os.path.basename(path))],
-        ),
-    ))
+    media = await app.invoke(
+        raw.functions.messages.UploadMedia(
+            peer=raw.types.InputPeerSelf(),
+            media=raw.types.InputMediaUploadedDocument(
+                mime_type="application/x-tgsticker",
+                file=sent,
+                attributes=[raw.types.DocumentAttributeFilename(file_name=os.path.basename(path))],
+            ),
+        )
+    )
     doc = media.document
     return raw.types.InputDocument(
-        id=doc.id, access_hash=doc.access_hash, file_reference=doc.file_reference)
+        id=doc.id, access_hash=doc.access_hash, file_reference=doc.file_reference
+    )
 
 
 async def main(short_name, title, names):
@@ -52,13 +57,15 @@ async def main(short_name, title, names):
             print(f"  ✓ {name}  ({size} b) generatsiya + yuklandi")
 
         print(f"\nTo'plam yaratilyapti: '{title}'  (short_name={short_name}) ...")
-        res = await app.invoke(raw.functions.stickers.CreateStickerSet(
-            user_id=raw.types.InputUserSelf(),
-            title=title,
-            short_name=short_name,
-            stickers=items,
-            emojis=True,  # <-- custom emoji to'plami
-        ))
+        res = await app.invoke(
+            raw.functions.stickers.CreateStickerSet(
+                user_id=raw.types.InputUserSelf(),
+                title=title,
+                short_name=short_name,
+                stickers=items,
+                emojis=True,  # <-- custom emoji to'plami
+            )
+        )
         sn = res.set.short_name
         print("\n================ ✅ TO'PLAM YARATILDI ================")
         print(f"  Title      : {res.set.title}")

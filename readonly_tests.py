@@ -12,11 +12,13 @@ Bajariladigan testlar (FAQAT O'QISH + bitta zararsiz self-xabar):
 HECH QANDAY xarid yo'q. Stars sarflanmaydi. Marketplace operatsiyasi yo'q.
 get_available_gifts() — bu sof read-only chaqiruv (faqat katalogni qaytaradi).
 """
+
 import asyncio
 import os
 import sys
+
+from config import API_HASH, API_ID, SESSION_NAME, WORKDIR
 from pyrogram import Client
-from config import API_ID, API_HASH, SESSION_NAME, WORKDIR
 
 SESSION_FILE = os.path.join(WORKDIR, f"{SESSION_NAME}.session")
 
@@ -62,8 +64,10 @@ async def main():
         print("\n========== [Test 5/6] GIFT KATALOGI (faqat o'qish) ==========")
         gifts = await app.get_available_gifts()
         print(f"  Katalogdagi jami gift turlari: {len(gifts)}")
-        print(f"  Dastlabki 10 tasi:\n")
-        print(f"  {'#':>2} {'GIFT ID':>20}  {'NARX':>8}  {'LIMITED':>7} {'SOLD_OUT':>8}  NOMI/EMOJI")
+        print("  Dastlabki 10 tasi:\n")
+        print(
+            f"  {'#':>2} {'GIFT ID':>20}  {'NARX':>8}  {'LIMITED':>7} {'SOLD_OUT':>8}  NOMI/EMOJI"
+        )
         print("  " + "-" * 78)
         for i, g in enumerate(gifts[:10], 1):
             emoji = fld(fld(g, "sticker"), "emoji", default="") or ""
@@ -79,7 +83,9 @@ async def main():
                 tot = fld(limits, "total", "max")
                 if rem is not None or tot is not None:
                     remain = f"  (qoldiq: {rem}/{tot})"
-            print(f"  {i:>2} {str(g.id):>20}  {str(price)+'⭐':>8}  {str(limited):>7} {str(sold_out):>8}  {name}{remain}")
+            print(
+                f"  {i:>2} {g.id!s:>20}  {str(price) + '⭐':>8}  {limited!s:>7} {sold_out!s:>8}  {name}{remain}"
+            )
 
         print("\n✅ Barcha read-only testlar yakunlandi. Hech narsa sotib olinmadi.")
     finally:

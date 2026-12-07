@@ -6,9 +6,11 @@ Faqat raqamli metrikalar (rasm ko'rsatilmaydi).
 
 Ishlatish: ./venv/bin/python mod_eval.py
 """
-import os
+
 import csv
 import glob
+import os
+
 import mod_detector as det
 
 TESTSET = "/home/nsn/Telegram/NSFW/testset"
@@ -43,8 +45,10 @@ def main():
     def hit(it, t=THR):
         return it[3] >= t
 
-    TP = sum(hit(it) for it in pos); FN = len(pos) - TP
-    FP = sum(hit(it) for it in neg); TN = len(neg) - FP
+    TP = sum(hit(it) for it in pos)
+    FN = len(pos) - TP
+    FP = sum(hit(it) for it in neg)
+    TN = len(neg) - FP
     recall = TP / len(pos) if pos else 0.0
     prec = TP / (TP + FP) if (TP + FP) else 0.0
     fpr = FP / len(neg) if neg else 0.0
@@ -60,7 +64,7 @@ def main():
         s = [it for it in items if it[0] == sev]
         if s:
             d = sum(hit(it) for it in s)
-            print(f"    {name:18s}: {d}/{len(s)} = {d/len(s):.0%}")
+            print(f"    {name:18s}: {d}/{len(s)} = {d / len(s):.0%}")
 
     med = [it for it in items if it[0] >= 2]
     mild = [it for it in items if it[0] >= 1]

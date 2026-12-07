@@ -4,9 +4,11 @@ all_results.json dan o'qiydi; har papkani alohida ko'rsatadi.
 Rasm ustiga model topgan joylarni RANGLI RAMKA + yorliq bilan chizadi.
 Faqat localhost. Ishlatish: ./venv/bin/python mod_dashboard.py -> http://127.0.0.1:8755
 """
-import os
+
 import json
-from flask import Flask, send_from_directory, jsonify, request, abort, Response
+import os
+
+from flask import Flask, Response, abort, jsonify, request, send_from_directory
 
 RESULTS = "/home/nsn/Telegram/TEST/all_results.json"
 LABELS_PATH = "/home/nsn/Telegram/TEST/human_labels.json"
@@ -150,7 +152,9 @@ def index():
 @app.route("/data")
 def data():
     res = load_results()
-    return jsonify({"thr": res.get("thr", 0.55), "folders": res.get("folders", {}), "labels": load_labels()})
+    return jsonify(
+        {"thr": res.get("thr", 0.55), "folders": res.get("folders", {}), "labels": load_labels()}
+    )
 
 
 @app.route("/img/<folder>/<path:name>")

@@ -15,9 +15,11 @@ keyingi barcha skriptlar qayta login so'ramaydi.
 
 DIQQAT: bu faqat login + akkaunt ma'lumotini o'qiydi. Hech narsa sotib olmaydi.
 """
+
 import asyncio
+
+from config import API_HASH, API_ID, SESSION_NAME, WORKDIR
 from pyrogram import Client
-from config import API_ID, API_HASH, SESSION_NAME, WORKDIR
 
 
 async def main():

@@ -3,11 +3,13 @@ opennsfw2 (umumiy NSFW/erotik ehtimol) ni SUGGESTIVE to'plamga qo'llab,
 NudeNet'ning kamchiligini (kiyimli/suggestive) qanchalik to'ldirishini o'lchaydi.
 Har item'ga 'nsfw2' (0-1) qo'shadi va all_results.json ga yozadi.
 """
+
 import json
 import os
+
 import numpy as np
-from PIL import Image
 import opennsfw2 as n2
+from PIL import Image
 
 RESULTS = "/home/nsn/Telegram/TEST/all_results.json"
 KEY = "sugg__test_full"
@@ -42,7 +44,7 @@ for k, it in enumerate(items):
         buf, idx = [], []
         print(f"  {done}/{len(items)}", flush=True)
 
-for it, pr in zip(items, probs):
+for it, pr in zip(items, probs, strict=False):
     it["nsfw2"] = round(pr if pr is not None else -1.0, 3)
 json.dump(d, open(RESULTS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
@@ -51,12 +53,14 @@ n = len(items)
 nd_det = [i for i in items if i["model"] == "detected"]
 nd_zero = [i for i in items if i["model"] == "zero"]
 print("\n================= NATIJA (SUGGESTIVE 1436) =================")
-print(f"NudeNet yolg'iz recall      : {len(nd_det)}/{n} = {100*len(nd_det)//n}%")
+print(f"NudeNet yolg'iz recall      : {len(nd_det)}/{n} = {100 * len(nd_det) // n}%")
 print(f"NudeNet-0.00 (o'tkazilgan)  : {len(nd_zero)}")
 print("opennsfw2 qo'shilганda:")
 for T in (0.50, 0.70, 0.85):
     of = sum(1 for i in items if (i.get("nsfw2") or 0) >= T)
     comb = sum(1 for i in items if i["model"] == "detected" or (i.get("nsfw2") or 0) >= T)
     rec = sum(1 for i in nd_zero if (i.get("nsfw2") or 0) >= T)
-    print(f"  o2≥{T:.2f}: o2-flag {of} ({100*of//n}%) | BIRLASHGAN recall {comb} ({100*comb//n}%) | 0.00 dan qaytarildi {rec}/{len(nd_zero)} ({100*rec//max(len(nd_zero),1)}%)")
+    print(
+        f"  o2≥{T:.2f}: o2-flag {of} ({100 * of // n}%) | BIRLASHGAN recall {comb} ({100 * comb // n}%) | 0.00 dan qaytarildi {rec}/{len(nd_zero)} ({100 * rec // max(len(nd_zero), 1)}%)"
+    )
 print("✅ nsfw2 skorlari all_results.json ga yozildi")
