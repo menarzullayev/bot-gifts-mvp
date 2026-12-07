@@ -11,24 +11,26 @@ Ishlatish:
     ./venv/bin/python mod_bot.py --check     # ulanish + guruh + adminlarni tekshirish (chiqib ketadi)
     ./venv/bin/python mod_bot.py             # jonli tinglash (DRY_RUN)
 """
+
 import asyncio
 import os
-import sys
-import time
 import shutil
+import sys
 import tempfile
+import time
+
+import mod_detector as det
+from config import API_HASH, API_ID, WORKDIR
 from pyrogram import Client, filters, idle
 from pyrogram.enums import ChatMembersFilter
-from pyrogram.handlers import MessageHandler, ChatMemberUpdatedHandler
-from config import API_ID, API_HASH, WORKDIR
-import mod_detector as det
+from pyrogram.handlers import ChatMemberUpdatedHandler, MessageHandler
 
 # ================= SOZLAMALAR =================
-SESSION = "gift_research"     # @narzullayevs (guruh admini)
-TARGET = "uzdevcommunity"     # @uzdevcommunity
-DRY_RUN = True                # True = faqat log; False = o'chirish+ban
-LOG_TO_SAVED = True           # log'ni Saved Messages'ga ham yuborish
-FLOOD_WINDOW = 600            # yangi a'zo oynasi (sekund)
+SESSION = "gift_research"  # @narzullayevs (guruh admini)
+TARGET = "uzdevcommunity"  # @uzdevcommunity
+DRY_RUN = True  # True = faqat log; False = o'chirish+ban
+LOG_TO_SAVED = True  # log'ni Saved Messages'ga ham yuborish
+FLOOD_WINDOW = 600  # yangi a'zo oynasi (sekund)
 # ==============================================
 
 admins = set()
@@ -74,8 +76,14 @@ async def on_message(app, message):
                 return
 
         is_video = bool(message.video or message.animation or message.video_note)
-        is_media = bool(message.photo or is_video or
-                        (message.document and (message.document.mime_type or "").startswith(("image/", "video/"))))
+        is_media = bool(
+            message.photo
+            or is_video
+            or (
+                message.document
+                and (message.document.mime_type or "").startswith(("image/", "video/"))
+            )
+        )
         if not is_media:
             return
 
@@ -88,11 +96,14 @@ async def on_message(app, message):
             if r["nsfw"]:
                 await enforce(app, message, "NSFW(18+)", f"labels={r['labels']} score={r['score']}")
             elif r.get("suspicious"):
-                c = det.cloud_confirm_nsfw(path)   # hybrid (kalit bo'lsa)
+                c = det.cloud_confirm_nsfw(path)  # hybrid (kalit bo'lsa)
                 if c and c.get("nsfw"):
                     await enforce(app, message, "NSFW(cloud)", f"sexual={c.get('sexual')}")
                 else:
-                    await log(app, f"🟠 shubhali, tasdiqlanmadi: {r['susp_labels']} ({'cloud yo`q' if c is None else 'cloud toza'})")
+                    await log(
+                        app,
+                        f"🟠 shubhali, tasdiqlanmadi: {r['susp_labels']} ({'cloud yo`q' if c is None else 'cloud toza'})",
+                    )
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
     except Exception as e:
@@ -124,8 +135,11 @@ async def main(check=False):
     await app.start()
     try:
         me, chat = await setup(app)
-        await log(app, f"🤖 Moderatsiya | guruh='{chat.title}' (id={chat.id}) | akkaunt=@{me.username} "
-                       f"| DRY_RUN={DRY_RUN} | adminlar={len(admins)}")
+        await log(
+            app,
+            f"🤖 Moderatsiya | guruh='{chat.title}' (id={chat.id}) | akkaunt=@{me.username} "
+            f"| DRY_RUN={DRY_RUN} | adminlar={len(admins)}",
+        )
         if check:
             print("✅ Tekshiruv OK — ulanish, guruh va adminlar yuklandi. (chiqildi)")
             return

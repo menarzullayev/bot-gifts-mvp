@@ -4,13 +4,15 @@ Maqsad: "o'tgan bayram" / cheklangan giftlarni hozir API orqali sotib olish
 mumkinmi — buni availability (sold_out / availability_remains) bo'yicha aniqlash.
 Hech narsa sotib olinmaydi (faqat get_available_gifts).
 """
+
 import asyncio
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
+from config import API_HASH, API_ID, SESSION_NAME, WORKDIR
 from pyrogram import Client
-from config import API_ID, API_HASH, SESSION_NAME, WORKDIR
 
 SESSION_FILE = os.path.join(WORKDIR, f"{SESSION_NAME}.session")
 TEDDY_ID = 5170233102089322756  # 🧸
@@ -21,8 +23,8 @@ def ts(v):
         return None
     try:
         if isinstance(v, datetime):
-            return v.replace(tzinfo=timezone.utc).strftime("%Y-%m-%d")
-        return datetime.fromtimestamp(int(v), tz=timezone.utc).strftime("%Y-%m-%d")
+            return v.replace(tzinfo=UTC).strftime("%Y-%m-%d")
+        return datetime.fromtimestamp(int(v), tz=UTC).strftime("%Y-%m-%d")
     except Exception:
         return str(v)
 
@@ -31,7 +33,7 @@ def emoji_and_set(raw):
     emoji, sset = "", None
     stk = getattr(raw, "sticker", None)
     if stk:
-        for a in (getattr(stk, "attributes", None) or []):
+        for a in getattr(stk, "attributes", None) or []:
             if getattr(a, "alt", None):
                 emoji = a.alt
             ss = getattr(a, "stickerset", None)
@@ -42,7 +44,8 @@ def emoji_and_set(raw):
 
 async def main():
     if not os.path.exists(SESSION_FILE):
-        print("❌ login.py avval ishga tushirilsin"); sys.exit(1)
+        print("❌ login.py avval ishga tushirilsin")
+        sys.exit(1)
 
     app = Client(SESSION_NAME, api_id=API_ID, api_hash=API_HASH, workdir=WORKDIR)
     await app.start()
@@ -52,28 +55,30 @@ async def main():
         for x in gifts:
             r = x.raw
             emoji, sset = emoji_and_set(r)
-            rows.append({
-                "id": r.id,
-                "emoji": emoji,
-                "stickerset_id": sset,
-                "stars": getattr(r, "stars", None),
-                "convert_stars": getattr(r, "convert_stars", None),
-                "upgrade_stars": getattr(r, "upgrade_stars", None),
-                "limited": bool(getattr(r, "limited", False)),
-                "sold_out": bool(getattr(r, "sold_out", False)),
-                "avail_remains": getattr(r, "availability_remains", None),
-                "avail_total": getattr(r, "availability_total", None),
-                "avail_resale": getattr(r, "availability_resale", None),
-                "resell_min_stars": getattr(r, "resell_min_stars", None),
-                "per_user_remains": getattr(r, "per_user_remains", None),
-                "per_user_total": getattr(r, "per_user_total", None),
-                "require_premium": bool(getattr(r, "require_premium", False)),
-                "birthday": bool(getattr(r, "birthday", False)),
-                "title": getattr(r, "title", None),
-                "first_sale": ts(getattr(r, "first_sale_date", None)),
-                "last_sale": ts(getattr(r, "last_sale_date", None)),
-                "locked_until": ts(getattr(r, "locked_until_date", None)),
-            })
+            rows.append(
+                {
+                    "id": r.id,
+                    "emoji": emoji,
+                    "stickerset_id": sset,
+                    "stars": getattr(r, "stars", None),
+                    "convert_stars": getattr(r, "convert_stars", None),
+                    "upgrade_stars": getattr(r, "upgrade_stars", None),
+                    "limited": bool(getattr(r, "limited", False)),
+                    "sold_out": bool(getattr(r, "sold_out", False)),
+                    "avail_remains": getattr(r, "availability_remains", None),
+                    "avail_total": getattr(r, "availability_total", None),
+                    "avail_resale": getattr(r, "availability_resale", None),
+                    "resell_min_stars": getattr(r, "resell_min_stars", None),
+                    "per_user_remains": getattr(r, "per_user_remains", None),
+                    "per_user_total": getattr(r, "per_user_total", None),
+                    "require_premium": bool(getattr(r, "require_premium", False)),
+                    "birthday": bool(getattr(r, "birthday", False)),
+                    "title": getattr(r, "title", None),
+                    "first_sale": ts(getattr(r, "first_sale_date", None)),
+                    "last_sale": ts(getattr(r, "last_sale_date", None)),
+                    "locked_until": ts(getattr(r, "locked_until_date", None)),
+                }
+            )
 
         total = len(rows)
         unlimited = [r for r in rows if not r["limited"]]
@@ -96,29 +101,39 @@ async def main():
         same_emoji = [r for r in rows if r["emoji"] == "🧸"]
         same_set = [r for r in rows if teddy_set and r["stickerset_id"] == teddy_set]
         print("\n================= 🧸 AYIQCHA TAHLILI =================")
-        print(f"  Ayiqcha (id={TEDDY_ID}): limited={teddy['limited']} sold_out={teddy['sold_out']} stars={teddy['stars']}")
+        print(
+            f"  Ayiqcha (id={TEDDY_ID}): limited={teddy['limited']} sold_out={teddy['sold_out']} stars={teddy['stars']}"
+        )
         print(f"  Bir xil emoji (🧸) giftlar soni        : {len(same_emoji)}")
         for r in same_emoji:
-            print(f"     - id={r['id']} stars={r['stars']} limited={r['limited']} sold_out={r['sold_out']} remains={r['avail_remains']}/{r['avail_total']}")
+            print(
+                f"     - id={r['id']} stars={r['stars']} limited={r['limited']} sold_out={r['sold_out']} remains={r['avail_remains']}/{r['avail_total']}"
+            )
         print(f"  Ayiqcha sticker-set'idagi giftlar     : {len(same_set)}")
 
         # ---- HOZIR OCHIQ limited giftlar (eng muhim: bularni sotib olsa bo'ladi) ----
         print("\n========== HOZIR OCHIQ (BUYABLE) LIMITED GIFTLAR ==========")
-        buyable_limited.sort(key=lambda r: (r["stars"] or 0))
+        buyable_limited.sort(key=lambda r: r["stars"] or 0)
         print(f"{'ID':>20} {'NARX':>6} {'QOLDIQ':>14} {'UPGRADE':>8} {'PREM':>5}  EMOJI  TITLE")
         print("-" * 80)
         for r in buyable_limited:
             rem = f"{r['avail_remains']}/{r['avail_total']}"
-            print(f"{str(r['id']):>20} {str(r['stars']):>6} {rem:>14} {str(r['upgrade_stars'] or '-'):>8} {str(r['require_premium'])[:1]:>5}  {r['emoji']:<3}  {r['title'] or ''}")
+            print(
+                f"{r['id']!s:>20} {r['stars']!s:>6} {rem:>14} {r['upgrade_stars'] or '-'!s:>8} {str(r['require_premium'])[:1]:>5}  {r['emoji']:<3}  {r['title'] or ''}"
+            )
 
         # ---- SOLD OUT namuna (sotib bo'lmaydi, faqat resale) ----
-        print(f"\n========== SOLD_OUT (sotib BO'LMAYDI) — namuna 15 ta / jami {len(soldout)} ==========")
+        print(
+            f"\n========== SOLD_OUT (sotib BO'LMAYDI) — namuna 15 ta / jami {len(soldout)} =========="
+        )
         for r in soldout[:15]:
-            print(f"  id={r['id']} {str(r['stars'])+'⭐':>7} emoji={r['emoji']:<3} upgrade={r['upgrade_stars'] or '-'} resale={r['avail_resale'] or '-'} last_sale={r['last_sale']}")
+            print(
+                f"  id={r['id']} {str(r['stars']) + '⭐':>7} emoji={r['emoji']:<3} upgrade={r['upgrade_stars'] or '-'} resale={r['avail_resale'] or '-'} last_sale={r['last_sale']}"
+            )
 
         with open(os.path.join(WORKDIR, "gifts_full_analysis.json"), "w", encoding="utf-8") as f:
             json.dump(rows, f, ensure_ascii=False, indent=2, default=str)
-        print(f"\n✅ To'liq tahlil (149 ta) saqlandi: gifts_full_analysis.json")
+        print("\n✅ To'liq tahlil (149 ta) saqlandi: gifts_full_analysis.json")
     finally:
         await app.stop()
 

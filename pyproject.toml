@@ -1,11 +1,78 @@
 [project]
 name = "bot-gifts-mvp"
 version = "0.1.0"
-requires-python = ">=3.14"
+description = "Telegram gifts and emoji research tools (MVP scripts)"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "kurigram==2.2.28",
     "kuricrypt==0.1.2",
 ]
 
-[tool.uv]
-package = false
+[dependency-groups]
+dev = [
+    "diff-cover==12.0.0",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "bot_gifts_mvp"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Uzbek texts use ‘ ’ and – as normal punctuation, not as look-alike ASCII.
+allowed-confusables = ["‘", "’", "–"]
+select = [
+    "E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "S", "ASYNC", "RUF", "PT", "T20",
+    "DTZ", "TID",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+# shortcut: legacy root scripts are not lint clean yet (CLI print, untyped subprocess and file use);
+# each file is moved into src/ and cleaned in a later pass. Remove an entry when its file is clean.
+"analyze_emoji_pack.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"analyze_gifts.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"create_emoji_set.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"emoji_gen.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"list_unlimited_raw.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"login.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"login_account.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"mod_bot.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"mod_dashboard.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"mod_detector.py" = ["RUF001", "RUF003", "T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"mod_eval.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"mod_eval_dir.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"mod_fetch_nsfw.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"mod_opennsfw_test.py" = ["RUF001", "RUF003", "T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"mod_scan_all.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"readonly_tests.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src", "tests"]
+# Legacy root scripts are excluded from mypy until they move into src/ (0007.6 temporary exception).
+
+[tool.pytest.ini_options]
+addopts = "-ra --import-mode=importlib --strict-markers"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["db: needs a real database server (TEST_DATABASE_URL)"]
+
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["tests/*", ".venv/*"]
