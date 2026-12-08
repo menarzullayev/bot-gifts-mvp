@@ -53,6 +53,9 @@ def scrub(event: Event, hint: Hint) -> Event | None:
     data: dict[str, Any] = dict(event)
     for key in PERSONAL_KEYS:
         data.pop(key, None)
+    entry = data.get("logentry")
+    if isinstance(entry, dict):  # log arguments can hold user ids; the template stays
+        data["logentry"] = {k: v for k, v in entry.items() if k != "params"}
     cleaned = TOKEN_RE.sub("<redacted>", json.dumps(data, ensure_ascii=False, default=str))
     return cast(Event, json.loads(cleaned))
 
@@ -63,7 +66,7 @@ def init_sentry(env: Mapping[str, str]) -> bool:
         return False
     sentry_sdk.init(
         dsn=dsn,
-        integrations=[LoggingIntegration(level=logging.INFO, event_level=logging.ERROR)],
+        integrations=[LoggingIntegration(event_level=logging.ERROR)],
         before_send=scrub,
         traces_sample_rate=0.0,
     )

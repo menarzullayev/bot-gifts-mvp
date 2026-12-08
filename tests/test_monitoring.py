@@ -58,6 +58,13 @@ def test_scrub_removes_personal_keys_and_redacts_tokens() -> None:
     assert out["message"] == "token <redacted>"
 
 
+def test_scrub_drops_log_arguments_that_can_hold_user_ids() -> None:
+    event = {"logentry": {"message": "user %s banned", "params": [42]}}
+    out = monitoring.scrub(cast(Event, event), {})
+    assert out is not None
+    assert out["logentry"] == {"message": "user %s banned"}
+
+
 def test_heartbeat_key_is_optional() -> None:
     assert monitoring.heartbeat_key({}) is None
     assert monitoring.heartbeat_key({"HC_PING_KEY": KEY}) == KEY

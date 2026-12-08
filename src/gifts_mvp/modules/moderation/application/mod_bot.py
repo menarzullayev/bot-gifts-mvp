@@ -11,10 +11,13 @@ Ishlatish:
     ./venv/bin/python mod_bot.py --check     # ulanish + guruh + adminlarni tekshirish
     (chiqib ketadi)
     ./venv/bin/python mod_bot.py             # jonli tinglash (DRY_RUN)
+Monitoring (0008.22): http://127.0.0.1:$MOD_BOT_HTTP_PORT/health, /ready, /metrics.
 """
 
 import asyncio
+import logging
 import os
+import secrets
 import shutil
 import sys
 import tempfile
@@ -24,10 +27,12 @@ from typing import Any
 from pyrogram import Client, filters, idle
 from pyrogram.enums import ChatMembersFilter
 from pyrogram.handlers import ChatMemberUpdatedHandler, MessageHandler
+from pyrogram.raw.functions.ping import Ping
 
 from gifts_mvp.modules.moderation.infrastructure import detector as det
-from gifts_mvp.shared import monitoring
-from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
+from gifts_mvp.shared import health, logs, monitoring
+from gifts_mvp.shared.i18n import Translator
+from gifts_mvp.shared.settings import API_HASH, API_ID, MOD_BOT_HTTP_PORT, MOD_BOT_LANG, WORKDIR
 
 # ================= SOZLAMALAR =================
 SESSION = "gift_research"  # @narzullayevs (guruh admini)
@@ -37,12 +42,14 @@ LOG_TO_SAVED = True  # log'ni Saved Messages'ga ham yuborish
 FLOOD_WINDOW = 600  # yangi a'zo oynasi (sekund)
 # ==============================================
 
+T = Translator(MOD_BOT_LANG, "mod_bot")
+logger = logging.getLogger("mod_bot")
 admins: set[int] = set()
 joins: dict[int, float] = {}  # user_id -> join timestamp
 
 
-async def log(app: Any, text: Any) -> None:
-    print(text, flush=True)
+async def log(app: Any, text: str) -> None:
+    logger.info(text)
     if LOG_TO_SAVED:
         try:  # noqa: SIM105 - best-effort step: the error is ignored on purpose
             await app.send_message("me", text)
@@ -50,24 +57,31 @@ async def log(app: Any, text: Any) -> None:
             pass
 
 
-async def enforce(app: Any, message: Any, reason: Any, detail: Any) -> None:
+async def enforce(app: Any, message: Any, reason: str, detail: str) -> None:
     u = message.from_user
     uid = u.id if u else None
-    uname = ("@" + u.username) if (u and u.username) else f"id{uid}"
-    new_flag = " 🆕yangi-a'zo" if (uid in joins and time.time() - joins[uid] < FLOOD_WINDOW) else ""
-    head = f"{'🟡[DRY]' if DRY_RUN else '🔴[ENFORCE]'} {reason}{new_flag} | {uname} | {detail}"
+    uname = ("@" + u.username) if (u and u.username) else T("user-id", id=str(uid))
+    is_new = uid in joins and time.time() - joins[uid] < FLOOD_WINDOW
+    head = T(
+        "verdict",
+        tag=T("tag-dry-run") if DRY_RUN else T("tag-enforce"),
+        reason=reason,
+        new=(" " + T("new-member")) if is_new else "",
+        user=uname,
+        detail=detail,
+    )
     if uid in admins:
-        await log(app, f"⚪ admin himoyada: {uname} | {reason} (o'tkazildi)")
+        await log(app, T("admin-protected", user=uname, reason=reason))
         return
     if DRY_RUN:
-        await log(app, head + "  → (dry-run: harakat qilinmadi)")
+        await log(app, f"{head}  {T('action-dry-run')}")
         return
     try:
         await message.delete()
         await app.ban_chat_member(message.chat.id, uid)
-        await log(app, head + "  → ✅ xabar o'chirildi + foydalanuvchi ban qilindi")
+        await log(app, f"{head}  {T('action-done')}")
     except Exception as e:
-        await log(app, head + f"  → ❌ harakat xatosi: {type(e).__name__}: {e}")
+        await log(app, f"{head}  {T('action-failed', error=f'{type(e).__name__}: {e}')}")
 
 
 async def on_message(app: Any, message: Any) -> None:
@@ -76,7 +90,8 @@ async def on_message(app: Any, message: Any) -> None:
         if text:
             d = det.drugs_text(text)
             if d["drugs"]:
-                await enforce(app, message, "NARKOTIK(matn)", f"so'zlar={d['matches']}")
+                detail = T("detail-drugs", matches=str(d["matches"]))
+                await enforce(app, message, T("reason-drugs"), detail)
                 return
 
         is_video = bool(message.video or message.animation or message.video_note)
@@ -98,21 +113,21 @@ async def on_message(app: Any, message: Any) -> None:
                 return
             r = det.nsfw_video(path) if is_video else det.nsfw_image(path)
             if r["nsfw"]:
-                await enforce(app, message, "NSFW(18+)", f"labels={r['labels']} score={r['score']}")
+                detail = T("detail-nsfw", labels=str(r["labels"]), score=str(r["score"]))
+                await enforce(app, message, T("reason-nsfw"), detail)
             elif r.get("suspicious"):
                 c = det.cloud_confirm_nsfw(path)  # hybrid (kalit bo'lsa)
                 if c and c.get("nsfw"):
-                    await enforce(app, message, "NSFW(cloud)", f"sexual={c.get('sexual')}")
+                    detail = T("detail-cloud", sexual=str(c.get("sexual")))
+                    await enforce(app, message, T("reason-nsfw-cloud"), detail)
                 else:
-                    await log(
-                        app,
-                        f"🟠 shubhali, tasdiqlanmadi: {r['susp_labels']}"
-                        f"({'cloud yo`q' if c is None else 'cloud toza'})",
-                    )
+                    cloud = T("cloud-none") if c is None else T("cloud-clean")
+                    labels = str(r["susp_labels"])
+                    await log(app, T("suspect-unconfirmed", labels=labels, cloud=cloud))
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
     except Exception as e:
-        print(f"on_message xato: {type(e).__name__}: {e}", flush=True)
+        logger.error(T("message-error", error=f"{type(e).__name__}: {e}"))
 
 
 async def on_member(app: Any, update: Any) -> None:
@@ -135,33 +150,49 @@ async def setup(app: Any) -> Any:
     return me, chat
 
 
-async def main(check: Any = False) -> None:
+async def main(check: bool = False) -> None:
     monitoring.init_sentry(os.environ)
+    logs.configure_logging()
     app = Client(SESSION, api_id=API_ID, api_hash=API_HASH, workdir=WORKDIR)
     await app.start()
+    readiness = health.Readiness()
+    server = health.serve(readiness, MOD_BOT_HTTP_PORT)
     beat: asyncio.Task[None] | None = None
+    probe: asyncio.Task[None] | None = None
     try:
         me, chat = await setup(app)
+        readiness.telegram_succeeded()
         await log(
             app,
-            f"🤖 Moderatsiya | guruh='{chat.title}' (id={chat.id}) | akkaunt=@{me.username} "
-            f"| DRY_RUN={DRY_RUN} | adminlar={len(admins)}",
+            T(
+                "startup",
+                title=str(chat.title),
+                chat_id=str(chat.id),
+                username=str(me.username),
+                dry_run=str(DRY_RUN),
+                admins=str(len(admins)),
+            ),
         )
         if check:
-            print("✅ Tekshiruv OK — ulanish, guruh va adminlar yuklandi. (chiqildi)")
+            logger.info(T("check-ok"))
             return
         app.add_handler(MessageHandler(on_message, filters.chat(TARGET) & ~filters.service))
         app.add_handler(ChatMemberUpdatedHandler(on_member))
-        await log(app, "👂 Tinglash boshlandi. To'xtatish: Ctrl+C")
+        await log(app, T("listening"))
+        readiness.started = True
+        probe = asyncio.create_task(
+            health.probe_telegram(readiness, lambda: app.invoke(Ping(ping_id=secrets.randbits(63))))
+        )
         key = monitoring.heartbeat_key(os.environ)
         if key:
-            beat = asyncio.create_task(
-                monitoring.heartbeat(key, "mod-bot", lambda: bool(app.is_connected))
-            )
+            beat = asyncio.create_task(monitoring.heartbeat(key, "mod-bot", readiness.ready))
         await idle()  # type: ignore[no-untyped-call]  # pyrogram helper without type information
     finally:
-        if beat is not None:
-            beat.cancel()
+        for task in (beat, probe):
+            if task is not None:
+                task.cancel()
+        server.shutdown()
+        server.server_close()
         await app.stop()
 
 
