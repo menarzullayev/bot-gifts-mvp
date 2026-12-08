@@ -14,7 +14,9 @@ import sys
 from collections import Counter
 from typing import Any
 
-from pyrogram import Client, raw
+from pyrogram import Client
+from pyrogram.raw.functions.messages.get_sticker_set import GetStickerSet
+from pyrogram.raw.types.input_sticker_set_short_name import InputStickerSetShortName
 
 from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
 
@@ -38,8 +40,8 @@ async def main(short_name: Any, session: Any) -> None:
     await app.start()
     try:
         res = await app.invoke(
-            raw.functions.messages.GetStickerSet(  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
-                stickerset=raw.types.InputStickerSetShortName(short_name=short_name),  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
+            GetStickerSet(
+                stickerset=InputStickerSetShortName(short_name=short_name),
                 hash=0,
             )
         )

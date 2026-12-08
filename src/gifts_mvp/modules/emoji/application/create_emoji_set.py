@@ -15,7 +15,15 @@ import os
 import sys
 from typing import Any
 
-from pyrogram import Client, raw
+from pyrogram import Client
+from pyrogram.raw.functions.messages.upload_media import UploadMedia
+from pyrogram.raw.functions.stickers.create_sticker_set import CreateStickerSet
+from pyrogram.raw.types.document_attribute_filename import DocumentAttributeFilename
+from pyrogram.raw.types.input_document import InputDocument
+from pyrogram.raw.types.input_media_uploaded_document import InputMediaUploadedDocument
+from pyrogram.raw.types.input_peer_self import InputPeerSelf
+from pyrogram.raw.types.input_sticker_set_item import InputStickerSetItem
+from pyrogram.raw.types.input_user_self import InputUserSelf
 
 from gifts_mvp.modules.emoji.infrastructure.emoji_gen import OUT_DIR, make_text_tgs
 from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
@@ -28,19 +36,17 @@ async def upload_tgs(app: Any, path: Any) -> Any:
     """.tgs faylni yuklab, InputDocument qaytaradi."""
     sent = await app.save_file(path)  # -> InputFile
     media = await app.invoke(
-        raw.functions.messages.UploadMedia(  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
-            peer=raw.types.InputPeerSelf(),  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
-            media=raw.types.InputMediaUploadedDocument(  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
+        UploadMedia(
+            peer=InputPeerSelf(),
+            media=InputMediaUploadedDocument(
                 mime_type="application/x-tgsticker",
                 file=sent,
-                attributes=[raw.types.DocumentAttributeFilename(file_name=os.path.basename(path))],  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
+                attributes=[DocumentAttributeFilename(file_name=os.path.basename(path))],
             ),
         )
     )
     doc = media.document
-    return raw.types.InputDocument(  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
-        id=doc.id, access_hash=doc.access_hash, file_reference=doc.file_reference
-    )
+    return InputDocument(id=doc.id, access_hash=doc.access_hash, file_reference=doc.file_reference)
 
 
 async def main(short_name: Any, title: Any, names: Any) -> None:
@@ -55,13 +61,13 @@ async def main(short_name: Any, title: Any, names: Any) -> None:
             path = os.path.join(OUT_DIR, f"{name}.tgs")
             size = make_text_tgs(name, path)
             doc = await upload_tgs(app, path)
-            items.append(raw.types.InputStickerSetItem(document=doc, emoji=KEYWORD))  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
+            items.append(InputStickerSetItem(document=doc, emoji=KEYWORD))
             print(f"  ✓ {name}  ({size} b) generatsiya + yuklandi")
 
         print(f"\nTo'plam yaratilyapti: '{title}'  (short_name={short_name}) ...")
         res = await app.invoke(
-            raw.functions.stickers.CreateStickerSet(  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
-                user_id=raw.types.InputUserSelf(),  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
+            CreateStickerSet(
+                user_id=InputUserSelf(),
                 title=title,
                 short_name=short_name,
                 stickers=items,
