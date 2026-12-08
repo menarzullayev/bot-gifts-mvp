@@ -12,9 +12,6 @@ jobs:
   ci:
     uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
     with:
-      # Flat scripts still sit at the repository root; becomes "src" with the L3 move.
-      coverage-source: "."
-      # Tier-A documents (AGENTS.md, LICENSE, ...) arrive with the docs pull request.
+      coverage-source: "src"
       required-files: false
-      # legacy lines without tests; restored to 80 in PR3 (decision 0008.16)
-      diff-cover-min: 0
+      diff-cover-min: 80

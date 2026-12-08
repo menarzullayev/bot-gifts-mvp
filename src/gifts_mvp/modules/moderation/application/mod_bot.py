@@ -26,6 +26,7 @@ from pyrogram.enums import ChatMembersFilter
 from pyrogram.handlers import ChatMemberUpdatedHandler, MessageHandler
 
 from gifts_mvp.modules.moderation.infrastructure import detector as det
+from gifts_mvp.shared import monitoring
 from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
 
 # ================= SOZLAMALAR =================
@@ -135,8 +136,10 @@ async def setup(app: Any) -> Any:
 
 
 async def main(check: Any = False) -> None:
+    monitoring.init_sentry(os.environ)
     app = Client(SESSION, api_id=API_ID, api_hash=API_HASH, workdir=WORKDIR)
     await app.start()
+    beat: asyncio.Task[None] | None = None
     try:
         me, chat = await setup(app)
         await log(
@@ -150,8 +153,15 @@ async def main(check: Any = False) -> None:
         app.add_handler(MessageHandler(on_message, filters.chat(TARGET) & ~filters.service))
         app.add_handler(ChatMemberUpdatedHandler(on_member))
         await log(app, "👂 Tinglash boshlandi. To'xtatish: Ctrl+C")
+        key = monitoring.heartbeat_key(os.environ)
+        if key:
+            beat = asyncio.create_task(
+                monitoring.heartbeat(key, "mod-bot", lambda: bool(app.is_connected))
+            )
         await idle()  # type: ignore[no-untyped-call]  # pyrogram helper without type information
     finally:
+        if beat is not None:
+            beat.cancel()
         await app.stop()
 
 
