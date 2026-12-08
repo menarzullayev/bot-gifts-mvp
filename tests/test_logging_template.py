@@ -8,7 +8,8 @@ from typing import Any
 
 import pytest
 import structlog
-from gifts_mvp.shared.infrastructure.observability.logging import MASK, configure_logging
+
+from gifts_mvp.shared.logs import MASK, configure_logging
 
 # Built at run time so no token-shaped literal sits in the source (secret scanners).
 FAKE_BOT_TOKEN = "12345678" + ":" + "fake" * 9
