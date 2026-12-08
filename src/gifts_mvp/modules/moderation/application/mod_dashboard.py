@@ -6,16 +6,21 @@ Faqat localhost. Ishlatish: ./venv/bin/python mod_dashboard.py -> http://127.0.0
 """
 
 import json
+import logging
 import os
 from typing import Any
 
 from flask import Flask, Response, abort, jsonify, request, send_from_directory
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 
+from gifts_mvp.shared import logs
 from gifts_mvp.shared.settings import MEDIA_ROOT
 
 RESULTS = os.path.join(MEDIA_ROOT, "TEST/all_results.json")
 LABELS_PATH = os.path.join(MEDIA_ROOT, "TEST/human_labels.json")
 PORT = 8755
+LABEL_SAVES = Counter("dashboard_label_saves_total", "Human labels saved from the dashboard")
+logger = logging.getLogger("mod_dashboard")
 
 app = Flask(__name__)
 
@@ -177,9 +182,31 @@ def label() -> Any:
     labels = load_labels()
     labels[f"{d['folder']}/{d['file']}"] = d["judgment"]
     json.dump(labels, open(LABELS_PATH, "w", encoding="utf-8"), ensure_ascii=False)  # noqa: SIM115 - file closed by the caller or the script's end, as in the original
+    LABEL_SAVES.inc()
     return jsonify(ok=True)
 
 
+@app.route("/health")
+def health() -> Any:
+    return jsonify(status="ok")
+
+
+@app.route("/ready")
+def ready() -> Any:
+    # The dashboard serves files from disk and never calls Telegram: ready = results readable.
+    try:
+        load_results()
+    except OSError, ValueError:
+        return jsonify(ready=False), 503
+    return jsonify(ready=True)
+
+
+@app.route("/metrics")
+def metrics() -> Any:
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
+
+
 if __name__ == "__main__":
-    print(f"Dashboard: http://127.0.0.1:{PORT}")
+    logs.configure_logging()
+    logger.info("dashboard started", extra={"url": f"http://127.0.0.1:{PORT}"})
     app.run(host="127.0.0.1", port=PORT, debug=False)
