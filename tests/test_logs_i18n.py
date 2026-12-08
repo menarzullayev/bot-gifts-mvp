@@ -41,12 +41,13 @@ def test_english_renders_variables() -> None:
     assert t("action-failed", error="X") == "→ ❌ action failed: X"
 
 
-def test_both_locales_define_the_same_keys() -> None:
-    uz, en = message_keys("uz"), message_keys("en")
+@pytest.mark.parametrize("lang", ["ru", "en"])
+def test_all_locales_define_the_same_keys_as_uz(lang: str) -> None:
+    uz = message_keys("uz")
     assert uz
-    assert uz == en
+    assert message_keys(lang) == uz
 
 
 def test_unsupported_language_is_rejected() -> None:
     with pytest.raises(ValueError, match="unsupported language"):
-        Translator("ru", "mod_bot")
+        Translator("fr", "mod_bot")
