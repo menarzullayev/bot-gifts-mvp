@@ -7,6 +7,7 @@ are replaced here by in-memory fakes, so nothing secret is read and no network i
 from __future__ import annotations
 
 import importlib
+import os
 import sys
 import tempfile
 import types
@@ -19,13 +20,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _install_fakes() -> None:
-    if "config" not in sys.modules:
-        cfg = types.ModuleType("config")
-        cfg.API_ID = 1  # type: ignore[attr-defined]
-        cfg.API_HASH = "fake"  # type: ignore[attr-defined]
-        cfg.SESSION_NAME = "fake"  # type: ignore[attr-defined]
-        cfg.WORKDIR = str(ROOT)  # type: ignore[attr-defined]
-        sys.modules["config"] = cfg
+    # Dummy values for the settings module; the real values come from the environment.
+    os.environ.setdefault("TG_API_ID", "1")
+    os.environ.setdefault("TG_API_HASH", "fake")
+    os.environ.setdefault("GIFTS_WORKDIR", str(ROOT))
     if "pyrogram" not in sys.modules:
         pg = types.ModuleType("pyrogram")
         pg.Client = object  # type: ignore[attr-defined]
@@ -58,9 +56,9 @@ def _fake_raw(alt: str | None, set_id: int | None) -> Any:
 
 
 def capture(tmp: Path) -> dict[str, Any]:
-    analyze = _load("analyze_gifts")
-    detector = _load("mod_detector")
-    scan = _load("mod_scan_all")
+    analyze = _load("gifts_mvp.modules.gifts.application.analyze_gifts")
+    detector = _load("gifts_mvp.modules.moderation.infrastructure.detector")
+    scan = _load("gifts_mvp.modules.moderation.application.mod_scan_all")
 
     folder = tmp / "media"
     folder.mkdir(parents=True, exist_ok=True)
