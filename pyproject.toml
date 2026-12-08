@@ -35,6 +35,9 @@ dev = [
     "types-requests>=2.32",
     "import-linter>=2.17",
     "deptry>=0.25.1",
+    "pytest-timeout==2.4.0",
+    "pytest-randomly==5.1.0",
+    "pytest-xdist==3.8.0",
 ]
 
 [build-system]
@@ -78,6 +81,7 @@ module = ["opennsfw2", "opennsfw2.*", "nudenet", "nudenet.*", "lottie", "lottie.
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
+timeout = 60
 addopts = "-ra --import-mode=importlib --strict-markers"
 testpaths = ["tests"]
 pythonpath = ["src", "."]
@@ -109,3 +113,8 @@ known_first_party = ["gifts_mvp"]
 [tool.deptry.per_rule_ignores]
 # kuricrypt is loaded by kurigram at runtime for its native crypto speed-up, not imported here.
 DEP002 = ["kuricrypt"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
