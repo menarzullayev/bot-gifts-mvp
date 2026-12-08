@@ -1,4 +1,4 @@
-"""Characterization of gifts-mvp (0008.17): pure helpers and file scans, with Telegram and detector fakes.
+"""Characterization of gifts-mvp (0008.17): pure helpers and file scans, with fakes.
 
 The scripts import `config` (untracked, holds secrets locally) and `pyrogram` at import time. Both
 are replaced here by in-memory fakes, so nothing secret is read and no network is used.
@@ -10,7 +10,7 @@ import importlib
 import sys
 import tempfile
 import types
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -44,7 +44,12 @@ def _load(name: str) -> Any:
 
 
 TEXTS = [None, "", "hello world", "Bu yerda Kokain bor", "heroin and weed", "Qamoq ishi"]
-TS_INPUTS: list[Any] = [None, datetime(2026, 1, 2, 3, 4, 5), 1_700_000_000, "not-a-number"]
+TS_INPUTS: list[Any] = [
+    None,
+    datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC),
+    1_700_000_000,
+    "not-a-number",
+]
 
 
 def _fake_raw(alt: str | None, set_id: int | None) -> Any:
