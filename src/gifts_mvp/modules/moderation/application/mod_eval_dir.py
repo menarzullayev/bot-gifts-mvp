@@ -60,7 +60,7 @@ def main(folder: Any, report_path: Any, label: Any = "positive (porno kutilmoqda
     # NudeNet yorliq chastotasi
     lf: collections.Counter[str] = collections.Counter()
     for r in ok:
-        for l in r["labels"]:
+        for l in r["labels"]:  # noqa: E741 - name kept from the original report script
             lf[l] += 1
 
     # threshold sweep
@@ -73,18 +73,18 @@ def main(folder: Any, report_path: Any, label: Any = "positive (porno kutilmoqda
     csv_path = os.path.splitext(report_path)[0] + ".csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["file", "is_video", "raw_score", "nsfw@%.2f" % thr, "labels"])
+        w.writerow(["file", "is_video", "raw_score", "nsfw@%.2f" % thr, "labels"])  # noqa: UP031 - message format kept from the original script
         for name, isv, r in rows:
             w.writerow(
                 [name, isv, r["raw_score"], r["raw_score"] >= thr, ";".join(r.get("labels", []))]
             )
 
     # Markdown report
-    L = []
+    L = []  # noqa: N806 - name kept from the original report script
     L.append("# NSFW Detektor — Baholash Hisoboti\n")
     L.append(f"- **Papka:** `{folder}`")
     L.append(f"- **Yorliq (ground-truth):** {label}")
-    L.append(f"- **Sana:** {datetime.now():%Y-%m-%d %H:%M}")
+    L.append(f"- **Sana:** {datetime.now():%Y-%m-%d %H:%M}")  # noqa: DTZ005 - local wall-clock time is the original behaviour
     L.append(f"- **Model:** NudeNet (lokal), chegara = {thr}\n")
     L.append("## Xulosa")
     L.append("| Ko'rsatkich | Qiymat |")

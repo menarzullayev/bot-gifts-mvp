@@ -13,8 +13,9 @@ import os
 from typing import Any
 
 from gifts_mvp.modules.moderation.infrastructure import detector as det
+from gifts_mvp.shared.settings import MEDIA_ROOT
 
-TESTSET = "/home/nsn/Telegram/NSFW/testset"
+TESTSET = os.path.join(MEDIA_ROOT, "NSFW/testset")
 SEV = {"0_neutral": 0, "1_mild": 1, "2_medium": 2, "3_extreme": 3}
 IMG = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}
 VID = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v"}
@@ -46,10 +47,10 @@ def main() -> Any:
     def hit(it: Any, t: Any = THR) -> Any:
         return it[3] >= t
 
-    TP = sum(hit(it) for it in pos)
-    FN = len(pos) - TP
-    FP = sum(hit(it) for it in neg)
-    TN = len(neg) - FP
+    TP = sum(hit(it) for it in pos)  # noqa: N806 - name kept from the original report script
+    FN = len(pos) - TP  # noqa: F841, N806 - name kept from the original report script; value kept from the original report script
+    FP = sum(hit(it) for it in neg)  # noqa: N806 - name kept from the original report script
+    TN = len(neg) - FP  # noqa: F841, N806 - name kept from the original report script; value kept from the original report script
     recall = TP / len(pos) if pos else 0.0
     prec = TP / (TP + FP) if (TP + FP) else 0.0
     fpr = FP / len(neg) if neg else 0.0

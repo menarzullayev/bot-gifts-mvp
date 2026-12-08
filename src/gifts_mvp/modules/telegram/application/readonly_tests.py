@@ -35,7 +35,7 @@ def fld(obj: Any, *names: Any, default: Any = None) -> Any:
 
 
 async def main() -> None:
-    if not os.path.exists(SESSION_FILE):
+    if not os.path.exists(SESSION_FILE):  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
         print("❌ Session topilmadi. Avval login qiling:")
         print("   ./venv/bin/python login.py")
         sys.exit(1)
@@ -86,7 +86,8 @@ async def main() -> None:
                 if rem is not None or tot is not None:
                     remain = f"  (qoldiq: {rem}/{tot})"
             print(
-                f"  {i:>2} {g.id!s:>20}  {str(price) + '⭐':>8}  {limited!s:>7} {sold_out!s:>8}  {name}{remain}"
+                f"  {i:>2} {g.id!s:>20}  {str(price) + '⭐':>8}  {limited!s:>7}"
+                f"{sold_out!s:>8}  {name}{remain}"
             )
 
         print("\n✅ Barcha read-only testlar yakunlandi. Hech narsa sotib olinmadi.")

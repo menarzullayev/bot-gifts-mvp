@@ -11,8 +11,10 @@ from typing import Any
 
 from flask import Flask, Response, abort, jsonify, request, send_from_directory
 
-RESULTS = "/home/nsn/Telegram/TEST/all_results.json"
-LABELS_PATH = "/home/nsn/Telegram/TEST/human_labels.json"
+from gifts_mvp.shared.settings import MEDIA_ROOT
+
+RESULTS = os.path.join(MEDIA_ROOT, "TEST/all_results.json")
+LABELS_PATH = os.path.join(MEDIA_ROOT, "TEST/human_labels.json")
 PORT = 8755
 
 app = Flask(__name__)
@@ -174,7 +176,7 @@ def label() -> Any:
     d = request.get_json(force=True)
     labels = load_labels()
     labels[f"{d['folder']}/{d['file']}"] = d["judgment"]
-    json.dump(labels, open(LABELS_PATH, "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump(labels, open(LABELS_PATH, "w", encoding="utf-8"), ensure_ascii=False)  # noqa: SIM115 - file closed by the caller or the script's end, as in the original
     return jsonify(ok=True)
 
 

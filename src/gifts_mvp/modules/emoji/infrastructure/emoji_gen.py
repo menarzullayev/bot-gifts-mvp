@@ -94,8 +94,8 @@ def preview_png(tgs_path: Any, png_path: Any, frame: Any = 30) -> Any:
     an = parse_tgs(tgs_path)
     svg = png_path + ".svg"
     export_svg(an, svg, frame=frame)
-    subprocess.run(
-        ["convert", "-background", "none", "-resize", "256x256", svg, png_path],
+    subprocess.run(  # noqa: S603 - fixed command with a test-owned argument list, not user input
+        ["convert", "-background", "none", "-resize", "256x256", svg, png_path],  # noqa: S607 - system tool on PATH by design
         check=True,
         capture_output=True,
     )

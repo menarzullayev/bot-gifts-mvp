@@ -53,7 +53,8 @@ async def main(short_name: Any, session: Any) -> None:
         print(f"  access_hash  : {s.access_hash}")
         print(f"  count        : {s.count}")
         print(
-            f"  emojis(type) : {getattr(s, 'emojis', False)}  | animated(tgs): {getattr(s, 'animated', False)}  | videos(webm): {getattr(s, 'videos', False)}"
+            f"  emojis(type) : {getattr(s, 'emojis', False)}  | animated(tgs):"
+            f"{getattr(s, 'animated', False)}  | videos(webm): {getattr(s, 'videos', False)}"
         )
         print(f"  documents olindi: {len(docs)}")
 
@@ -68,7 +69,8 @@ async def main(short_name: Any, session: Any) -> None:
         if sizes:
             print("\n================= FAYL O'LCHAMLARI =================")
             print(
-                f"  min: {min(sizes)} b | max: {max(sizes)} b | o'rtacha: {sum(sizes) // len(sizes)} b"
+                f"  min: {min(sizes)} b | max: {max(sizes)} b | o'rtacha:"
+                f"{sum(sizes) // len(sizes)} b"
             )
 
         rows = []
@@ -105,13 +107,13 @@ async def main(short_name: Any, session: Any) -> None:
 
         # RAW (birinchi 2 ta document) + set metadata
         rawpath = f"{WORKDIR}/emoji_{short_name}_raw.txt"
-        with open(rawpath, "w", encoding="utf-8") as f:
+        with open(rawpath, "w", encoding="utf-8") as f:  # noqa: ASYNC230 - one-shot operator script; the blocking write is intended
             f.write("===== StickerSet (set) RAW =====\n")
             f.write(str(s) + "\n\n")
             for i, d in enumerate(docs[:2], 1):
                 f.write(f"===== Document #{i} RAW =====\n{d}\n\n")
         jsonpath = f"{WORKDIR}/emoji_{short_name}.json"
-        with open(jsonpath, "w", encoding="utf-8") as f:
+        with open(jsonpath, "w", encoding="utf-8") as f:  # noqa: ASYNC230 - one-shot operator script; the blocking write is intended
             json.dump(
                 {
                     "set": {

@@ -53,6 +53,12 @@ select = [
 "tests/**" = ["S101", "PT018", "RUF059"]
 # Operator tools print their progress and results to the terminal; that output is the interface.
 "src/gifts_mvp/modules/**/application/*.py" = ["T201"]
+# Keyword lists of drug terms are written in Cyrillic on purpose (they match Telegram text).
+# The dashboard page is one embedded HTML/JS template; its long lines are page content.
+"src/gifts_mvp/modules/moderation/application/mod_dashboard.py" = ["E501"]
+# Services that print their progress to the terminal, like the application tools.
+"src/gifts_mvp/modules/moderation/infrastructure/detector.py" = ["RUF001", "RUF003", "T201"]
+"src/gifts_mvp/modules/emoji/infrastructure/emoji_gen.py" = ["T201"]
 
 [tool.mypy]
 python_version = "3.14"

@@ -20,11 +20,11 @@ from typing import Any
 from pyrogram import Client, types
 
 from gifts_mvp.modules.moderation.infrastructure import detector as det
-from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
+from gifts_mvp.shared.settings import API_HASH, API_ID, MEDIA_ROOT, WORKDIR
 
 SESSION = "gift_research"  # @narzullayevs (admin)
 TARGET = "uzdevcommunity"
-NSFW_DIR = "/home/nsn/Telegram/NSFW"
+NSFW_DIR = os.path.join(MEDIA_ROOT, "NSFW")
 SCAN_EVENTS = 500  # nechta delete-event ko'rib chiqish
 MAX_MEDIA = 120  # ko'pi bilan nechta media yuklash
 MAX_BYTES = 25 * 1024 * 1024  # 25MB dan katta media o'tkazib yuboriladi
@@ -99,8 +99,8 @@ async def main() -> None:
             except Exception as e:
                 print(f"  yuklash xatosi evt{ev.id}: {type(e).__name__}")
                 continue
-            if not path or os.path.getsize(path) > MAX_BYTES:  # type: ignore[arg-type]
-                if path and os.path.exists(path):  # type: ignore[arg-type]
+            if not path or os.path.getsize(path) > MAX_BYTES:  # type: ignore[arg-type]  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
+                if path and os.path.exists(path):  # type: ignore[arg-type]  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
                     os.remove(path)  # type: ignore[arg-type]
                 continue
             n_media += 1
@@ -139,7 +139,7 @@ async def main() -> None:
 
         # CSV
         csv_path = os.path.join(NSFW_DIR, "results.csv")
-        with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        with open(csv_path, "w", newline="", encoding="utf-8") as f:  # noqa: ASYNC230 - one-shot operator script; the blocking write is intended
             w = csv.DictWriter(
                 f,
                 fieldnames=[
@@ -167,14 +167,17 @@ async def main() -> None:
         print(f"  Narkotik-matn signali        : {n_drug}")
         if n_media:
             print(
-                f"\n  📊 NSFW recall (aniq)        : {n_nsfw}/{n_media} = {100 * n_nsfw / n_media:.0f}%"
+                f"\n  📊 NSFW recall (aniq)        : {n_nsfw}/{n_media} ="
+                f"{100 * n_nsfw / n_media:.0f}%"
             )
             print(
-                f"  📊 NSFW + shubhali           : {n_nsfw + n_susp}/{n_media} = {100 * (n_nsfw + n_susp) / n_media:.0f}%"
+                f"  📊 NSFW + shubhali           : {n_nsfw + n_susp}/{n_media} ="
+                f"{100 * (n_nsfw + n_susp) / n_media:.0f}%"
             )
         print(f"\n  CSV: {csv_path}")
         print(
-            "  ⚠️ Sinov tugagach: NSFW/ papkasini tozalang (rm -rf). CSAM bo'lsa -> Telegram'ga report."
+            "  ⚠️ Sinov tugagach: NSFW/ papkasini tozalang (rm -rf). CSAM bo'lsa ->"
+            "Telegram'ga report."
         )
     finally:
         await app.stop()

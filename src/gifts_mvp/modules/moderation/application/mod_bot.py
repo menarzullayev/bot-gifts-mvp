@@ -8,7 +8,8 @@ XAVFSIZLIK:
   Adminlar (siz) hech qachon ban qilinmaydi (whitelist).
 
 Ishlatish:
-    ./venv/bin/python mod_bot.py --check     # ulanish + guruh + adminlarni tekshirish (chiqib ketadi)
+    ./venv/bin/python mod_bot.py --check     # ulanish + guruh + adminlarni tekshirish
+    (chiqib ketadi)
     ./venv/bin/python mod_bot.py             # jonli tinglash (DRY_RUN)
 """
 
@@ -42,9 +43,9 @@ joins: dict[int, float] = {}  # user_id -> join timestamp
 async def log(app: Any, text: Any) -> None:
     print(text, flush=True)
     if LOG_TO_SAVED:
-        try:
+        try:  # noqa: SIM105 - best-effort step: the error is ignored on purpose
             await app.send_message("me", text)
-        except Exception:
+        except Exception:  # noqa: S110 - best-effort step: the error is ignored on purpose
             pass
 
 
@@ -104,7 +105,8 @@ async def on_message(app: Any, message: Any) -> None:
                 else:
                     await log(
                         app,
-                        f"🟠 shubhali, tasdiqlanmadi: {r['susp_labels']} ({'cloud yo`q' if c is None else 'cloud toza'})",
+                        f"🟠 shubhali, tasdiqlanmadi: {r['susp_labels']}"
+                        f"({'cloud yo`q' if c is None else 'cloud toza'})",
                     )
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
@@ -117,7 +119,7 @@ async def on_member(app: Any, update: Any) -> None:
         ncm = update.new_chat_member
         if ncm and ncm.user:
             joins[ncm.user.id] = time.time()
-    except Exception:
+    except Exception:  # noqa: S110 - best-effort step: the error is ignored on purpose
         pass
 
 
