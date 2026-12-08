@@ -13,6 +13,7 @@ import json
 import os
 import sys
 from datetime import datetime
+from typing import Any
 
 from pyrogram import Client
 
@@ -23,7 +24,7 @@ RAW_TXT = os.path.join(WORKDIR, "unlimited_gifts_raw.txt")
 JSON_OUT = os.path.join(WORKDIR, "unlimited_gifts.json")
 
 
-def g(obj, *names, default=None):
+def g(obj: Any, *names: Any, default: Any = None) -> Any:
     for n in names:
         v = getattr(obj, n, None)
         if v is not None:
@@ -31,13 +32,13 @@ def g(obj, *names, default=None):
     return default
 
 
-def jsonable(v):
+def jsonable(v: Any) -> Any:
     if isinstance(v, datetime):
         return v.isoformat()
     return v
 
 
-async def main():
+async def main() -> None:
     if not os.path.exists(SESSION_FILE):
         print("❌ Session yo'q. Avval: ./venv/bin/python login.py")
         sys.exit(1)

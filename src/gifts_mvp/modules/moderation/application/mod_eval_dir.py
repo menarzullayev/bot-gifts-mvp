@@ -13,6 +13,7 @@ import glob
 import os
 import sys
 from datetime import datetime
+from typing import Any
 
 from gifts_mvp.modules.moderation.infrastructure import detector as det
 
@@ -20,7 +21,7 @@ IMG = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}
 VID = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v"}
 
 
-def main(folder, report_path, label="positive (porno kutilmoqda)"):
+def main(folder: Any, report_path: Any, label: Any = "positive (porno kutilmoqda)") -> None:
     files = [
         p
         for p in sorted(glob.glob(os.path.join(folder, "*")))
@@ -46,7 +47,7 @@ def main(folder, report_path, label="positive (porno kutilmoqda)"):
     recall = detected / len(ok) if ok else 0
 
     # skor buckets
-    buckets = collections.Counter()
+    buckets: collections.Counter[str] = collections.Counter()
     for r in ok:
         s = r["raw_score"]
         b = (
@@ -57,7 +58,7 @@ def main(folder, report_path, label="positive (porno kutilmoqda)"):
         buckets[b] += 1
 
     # NudeNet yorliq chastotasi
-    lf = collections.Counter()
+    lf: collections.Counter[str] = collections.Counter()
     for r in ok:
         for l in r["labels"]:
             lf[l] += 1

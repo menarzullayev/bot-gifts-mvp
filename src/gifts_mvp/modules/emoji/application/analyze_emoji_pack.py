@@ -12,6 +12,7 @@ import asyncio
 import json
 import sys
 from collections import Counter
+from typing import Any
 
 from pyrogram import Client, raw
 
@@ -25,20 +26,20 @@ MIME_LABEL = {
 }
 
 
-def attr(doc, typename):
+def attr(doc: Any, typename: Any) -> Any:
     for a in doc.attributes:
         if type(a).__name__ == typename:
             return a
     return None
 
 
-async def main(short_name, session):
+async def main(short_name: Any, session: Any) -> None:
     app = Client(session, api_id=API_ID, api_hash=API_HASH, workdir=WORKDIR)
     await app.start()
     try:
         res = await app.invoke(
-            raw.functions.messages.GetStickerSet(
-                stickerset=raw.types.InputStickerSetShortName(short_name=short_name),
+            raw.functions.messages.GetStickerSet(  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
+                stickerset=raw.types.InputStickerSetShortName(short_name=short_name),  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
                 hash=0,
             )
         )

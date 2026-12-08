@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _install_fakes() -> None:
-    # Dummy values for the settings module; the real values come from the environment.
     os.environ.setdefault("TG_API_ID", "1")
     os.environ.setdefault("TG_API_HASH", "fake")
     os.environ.setdefault("GIFTS_WORKDIR", str(ROOT))

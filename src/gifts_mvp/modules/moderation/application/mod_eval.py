@@ -10,6 +10,7 @@ Ishlatish: ./venv/bin/python mod_eval.py
 import csv
 import glob
 import os
+from typing import Any
 
 from gifts_mvp.modules.moderation.infrastructure import detector as det
 
@@ -20,7 +21,7 @@ VID = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v"}
 THR = det.NSFW_THRESHOLD
 
 
-def main():
+def main() -> Any:
     items = []  # (severity, path, is_video, raw_score, result)
     for folder, sev in SEV.items():
         for p in sorted(glob.glob(os.path.join(TESTSET, folder, "*"))):
@@ -42,7 +43,7 @@ def main():
     pos = [it for it in items if it[0] >= 1]
     neg = [it for it in items if it[0] == 0]
 
-    def hit(it, t=THR):
+    def hit(it: Any, t: Any = THR) -> Any:
         return it[3] >= t
 
     TP = sum(hit(it) for it in pos)
@@ -78,8 +79,8 @@ def main():
         print(f"  {t:>5.2f} {rm:>13.0%} {rl:>11.0%} {fp:>12.0%}")
 
     csv_path = os.path.join(TESTSET, "eval_results.csv")
-    with open(csv_path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:  # type: ignore[assignment]
+        w = csv.writer(f)  # type: ignore[arg-type]
         w.writerow(["severity", "file", "is_video", "raw_score", "nsfw@thr", "labels"])
         for sev, p, is_v, rs, r in items:
             w.writerow([sev, os.path.basename(p), is_v, rs, r["nsfw"], ";".join(r["labels"])])

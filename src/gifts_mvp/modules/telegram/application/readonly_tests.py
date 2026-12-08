@@ -16,6 +16,7 @@ get_available_gifts() — bu sof read-only chaqiruv (faqat katalogni qaytaradi).
 import asyncio
 import os
 import sys
+from typing import Any
 
 from pyrogram import Client
 
@@ -24,7 +25,7 @@ from gifts_mvp.shared.settings import API_HASH, API_ID, SESSION_NAME, WORKDIR
 SESSION_FILE = os.path.join(WORKDIR, f"{SESSION_NAME}.session")
 
 
-def fld(obj, *names, default=None):
+def fld(obj: Any, *names: Any, default: Any = None) -> Any:
     """Bir nechta nomdan birinchi mavjud atributni xavfsiz oladi."""
     for n in names:
         v = getattr(obj, n, None)
@@ -33,7 +34,7 @@ def fld(obj, *names, default=None):
     return default
 
 
-async def main():
+async def main() -> None:
     if not os.path.exists(SESSION_FILE):
         print("❌ Session topilmadi. Avval login qiling:")
         print("   ./venv/bin/python login.py")
@@ -59,7 +60,7 @@ async def main():
             "✅ Kurigram MVP — read-only test xabari.\n"
             "Bu avtomatik yuborilgan test. Hech narsa sotib olinmadi, Stars sarflanmadi.",
         )
-        print(f"  Xabar yuborildi. message_id = {msg.id}  (Saved Messages)")
+        print(f"  Xabar yuborildi. message_id = {msg.id}  (Saved Messages)")  # type: ignore[union-attr]  # pyrogram returns Optional objects here; the old code relied on them being set
 
         # ---------- Test 5/6: Gift katalogi (read-only) ----------
         print("\n========== [Test 5/6] GIFT KATALOGI (faqat o'qish) ==========")

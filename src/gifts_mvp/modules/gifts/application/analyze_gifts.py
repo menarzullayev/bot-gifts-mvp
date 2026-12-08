@@ -10,6 +10,7 @@ import json
 import os
 import sys
 from datetime import UTC, datetime
+from typing import Any
 
 from pyrogram import Client
 
@@ -19,7 +20,7 @@ SESSION_FILE = os.path.join(WORKDIR, f"{SESSION_NAME}.session")
 TEDDY_ID = 5170233102089322756  # 🧸
 
 
-def ts(v):
+def ts(v: Any) -> Any:
     if v is None:
         return None
     try:
@@ -30,7 +31,7 @@ def ts(v):
         return str(v)
 
 
-def emoji_and_set(raw):
+def emoji_and_set(raw: Any) -> Any:
     emoji, sset = "", None
     stk = getattr(raw, "sticker", None)
     if stk:
@@ -43,7 +44,7 @@ def emoji_and_set(raw):
     return emoji, sset
 
 
-async def main():
+async def main() -> None:
     if not os.path.exists(SESSION_FILE):
         print("❌ login.py avval ishga tushirilsin")
         sys.exit(1)
@@ -58,7 +59,7 @@ async def main():
             emoji, sset = emoji_and_set(r)
             rows.append(
                 {
-                    "id": r.id,
+                    "id": r.id,  # type: ignore[union-attr]  # pyrogram returns Optional objects here; the old code relied on them being set
                     "emoji": emoji,
                     "stickerset_id": sset,
                     "stars": getattr(r, "stars", None),
@@ -103,7 +104,7 @@ async def main():
         same_set = [r for r in rows if teddy_set and r["stickerset_id"] == teddy_set]
         print("\n================= 🧸 AYIQCHA TAHLILI =================")
         print(
-            f"  Ayiqcha (id={TEDDY_ID}): limited={teddy['limited']} sold_out={teddy['sold_out']} stars={teddy['stars']}"
+            f"  Ayiqcha (id={TEDDY_ID}): limited={teddy['limited']} sold_out={teddy['sold_out']} stars={teddy['stars']}"  # type: ignore[index]  # pyrogram result dict is Optional here; the old code relied on it being set
         )
         print(f"  Bir xil emoji (🧸) giftlar soni        : {len(same_emoji)}")
         for r in same_emoji:

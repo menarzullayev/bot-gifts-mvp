@@ -6,6 +6,7 @@ Har item'ga 'nsfw2' (0-1) qo'shadi va all_results.json ga yozadi.
 
 import json
 import os
+from typing import Any
 
 import numpy as np
 import opennsfw2 as n2
@@ -23,7 +24,7 @@ print(f"{KEY}: {len(items)} rasm | model yuklanmoqda...", flush=True)
 model = n2.make_open_nsfw_model()
 
 
-def prep(p):
+def prep(p: Any) -> Any:
     img = Image.open(p).convert("RGB")
     return n2.preprocess_image(img, n2.Preprocessing.YAHOO)
 
@@ -35,11 +36,11 @@ for k, it in enumerate(items):
         buf.append(prep(os.path.join(base, it["file"])))
         idx.append(k)
     except Exception:
-        probs[k] = -1.0
+        probs[k] = -1.0  # type: ignore[call-overload]  # value set to a float in a list[Any] created by the original code
     if (len(buf) >= CHUNK or k == len(items) - 1) and buf:
         preds = model.predict(np.array(buf), verbose=0)
         for j, kk in enumerate(idx):
-            probs[kk] = float(preds[j][1])
+            probs[kk] = float(preds[j][1])  # type: ignore[call-overload]  # value set to a float in a list[Any] created by the original code
         done += len(buf)
         buf, idx = [], []
         print(f"  {done}/{len(items)}", flush=True)

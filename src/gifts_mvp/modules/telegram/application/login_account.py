@@ -18,7 +18,7 @@ from pyrogram import Client
 from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR  # api_id/api_hash QAYTA ishlatiladi
 
 
-async def main(session_name: str):
+async def main(session_name: str) -> None:
     app = Client(
         session_name,
         api_id=API_ID,

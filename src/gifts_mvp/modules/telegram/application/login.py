@@ -23,7 +23,7 @@ from pyrogram import Client
 from gifts_mvp.shared.settings import API_HASH, API_ID, SESSION_NAME, WORKDIR
 
 
-async def main():
+async def main() -> None:
     app = Client(
         SESSION_NAME,
         api_id=API_ID,

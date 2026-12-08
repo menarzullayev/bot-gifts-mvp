@@ -9,6 +9,7 @@ Ishlatish:
 import glob
 import json
 import os
+from typing import Any
 
 from gifts_mvp.modules.moderation.infrastructure import detector as det
 
@@ -25,7 +26,7 @@ VID = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v"}
 THR = det.NSFW_THRESHOLD
 
 
-def scan_folder(d):
+def scan_folder(d: Any) -> Any:
     files = [
         p
         for p in sorted(glob.glob(os.path.join(d, "*")))
@@ -56,13 +57,13 @@ def scan_folder(d):
     return items
 
 
-def count_files(d):
+def count_files(d: Any) -> Any:
     return sum(
         1 for p in glob.glob(os.path.join(d, "*")) if os.path.splitext(p)[1].lower() in (IMG | VID)
     )
 
 
-def main():
+def main() -> None:
     existing = {}
     if os.path.exists(OUT):
         try:
