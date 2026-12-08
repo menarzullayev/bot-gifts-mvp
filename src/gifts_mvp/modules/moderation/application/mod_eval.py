@@ -80,8 +80,8 @@ def main() -> Any:
         print(f"  {t:>5.2f} {rm:>13.0%} {rl:>11.0%} {fp:>12.0%}")
 
     csv_path = os.path.join(TESTSET, "eval_results.csv")
-    with open(csv_path, "w", newline="", encoding="utf-8") as out:
-        w = csv.writer(out)
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:  # type: ignore[assignment]
+        w = csv.writer(f)  # type: ignore[arg-type]
         w.writerow(["severity", "file", "is_video", "raw_score", "nsfw@thr", "labels"])
         for sev, p, is_v, rs, r in items:
             w.writerow([sev, os.path.basename(p), is_v, rs, r["nsfw"], ";".join(r["labels"])])

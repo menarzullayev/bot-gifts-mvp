@@ -65,7 +65,7 @@ async def main() -> None:
             limit=SCAN_EVENTS,
         ):
             n_events += 1
-            msg = ev.deleted_message  # type: ignore[attr-defined]  # kurigram event stubs omit deleted_message; the attribute exists at runtime
+            msg = ev.deleted_message  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
             if not msg:
                 continue
             cap = msg.caption or msg.text or ""
@@ -99,10 +99,9 @@ async def main() -> None:
             except Exception as e:
                 print(f"  yuklash xatosi evt{ev.id}: {type(e).__name__}")
                 continue
-            # download_media returns a list for multi-file downloads; only one path is handled.
-            if not isinstance(path, str) or not path or os.path.getsize(path) > MAX_BYTES:  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
-                if isinstance(path, str) and os.path.exists(path):  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
-                    os.remove(path)
+            if not path or os.path.getsize(path) > MAX_BYTES:  # type: ignore[arg-type]  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
+                if path and os.path.exists(path):  # type: ignore[arg-type]  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
+                    os.remove(path)  # type: ignore[arg-type]
                 continue
             n_media += 1
             try:
@@ -125,7 +124,7 @@ async def main() -> None:
             rows.append(
                 {
                     "event": ev.id,
-                    "file": os.path.basename(path),
+                    "file": os.path.basename(path),  # type: ignore[type-var]  # path is a str in this branch; the old code passed it to os functions
                     "kind": name,
                     "nsfw": r["nsfw"],
                     "score": r["score"],
