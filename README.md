@@ -9,14 +9,22 @@ ishlash imkoniyatini **read-only** tekshirish uchun MVP.
 ## Tuzilma
 ```
 gifts_mvp/
-├── venv/                 # virtual muhit (kurigram 2.2.23 + tgcrypto)
-├── config.py             # API_ID / API_HASH  (MAXFIY — bermang!)
-├── login.py              # 1-qadam: interaktiv login (telefon + kod)
-├── readonly_tests.py     # 2-qadam: read-only testlar
-├── pyproject.toml        # kutubxonalar (uv sync --frozen)
+├── src/gifts_mvp/        # kod: shared/ va modules/ (qatlamlar: AGENTS.md)
+├── tests/                # pytest (characterization/ ham shu yerda)
+├── secrets/              # sops bilan shifrlangan qiymatlar (hozir bo'sh andoza)
+├── .env.example         # faqat o'zgaruvchi nomlari; nusxasini .env qiling
+├── pyproject.toml        # kutubxonalar, ruff/mypy/import-linter sozlamalari
 ├── uv.lock
 └── README.md
 ```
+
+Sozlash: `uv sync --locked --all-groups`, so'ng `.env.example` dan `.env` yarating.
+Qiymatlar muhit o'zgaruvchisidan o'qiladi (`TG_API_ID`, `TG_API_HASH`, ...).
+Monitoring: `HC_PING_KEY`, `SENTRY_DSN` bo'sh bo'lsa o'chiq. Moderatsiya boti: `MOD_BOT_LANG`
+(`uz` yoki `en`, standart `uz`) va `MOD_BOT_HTTP_PORT` (standart `8756`), 127.0.0.1 da
+`/health`, `/ready`, `/metrics`.
+
+Testlar: `uv run pytest -q`. Hujjatlar: [AGENTS.md](AGENTS.md), [SECURITY.md](SECURITY.md).
 
 ## Foydalanish
 
@@ -46,6 +54,7 @@ Chiqaradi: akkaunt ma'lumoti, self-xabar, gift katalogidan dastlabki 10 ta.
 Import yo'li: hammasi `pyrogram.Client` metodlari (`app.get_available_gifts()`).
 
 ## Xavfsizlik
-- `config.py` va `*.session` — **maxfiy**. Bermang/commit qilmang (`.gitignore` da).
+- `.env`, `*.session` va sops qiymatlari — **maxfiy**. Bermang/commit qilmang (`.gitignore` da).
+  Batafsil: [SECURITY.md](SECURITY.md).
 - userbot avtomatlashtirish Telegram ToS bo'yicha xavf tug'diradi (FLOOD_WAIT/ban).
 - Kredensiallarni yangilash: https://my.telegram.org → API development tools.
