@@ -113,3 +113,8 @@ known_first_party = ["gifts_mvp"]
 [tool.deptry.per_rule_ignores]
 # kuricrypt is loaded by kurigram at runtime for its native crypto speed-up, not imported here.
 DEP002 = ["kuricrypt"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
