@@ -10,7 +10,7 @@ import glob
 import json
 import os
 
-import mod_detector as det
+from gifts_mvp.modules.moderation.infrastructure import detector as det
 
 # (base_papka, kalit_prefiksi) — age_college kalitlari prefikssiz (label'lar saqlanadi)
 BASES = [

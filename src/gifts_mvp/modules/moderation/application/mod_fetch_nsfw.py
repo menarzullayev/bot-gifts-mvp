@@ -16,9 +16,10 @@ import asyncio
 import csv
 import os
 
-import mod_detector as det
-from config import API_HASH, API_ID, WORKDIR
 from pyrogram import Client, types
+
+from gifts_mvp.modules.moderation.infrastructure import detector as det
+from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
 
 SESSION = "gift_research"  # @narzullayevs (admin)
 TARGET = "uzdevcommunity"

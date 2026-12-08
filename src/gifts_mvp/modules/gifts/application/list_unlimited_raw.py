@@ -14,8 +14,9 @@ import os
 import sys
 from datetime import datetime
 
-from config import API_HASH, API_ID, SESSION_NAME, WORKDIR
 from pyrogram import Client
+
+from gifts_mvp.shared.settings import API_HASH, API_ID, SESSION_NAME, WORKDIR
 
 SESSION_FILE = os.path.join(WORKDIR, f"{SESSION_NAME}.session")
 RAW_TXT = os.path.join(WORKDIR, "unlimited_gifts_raw.txt")

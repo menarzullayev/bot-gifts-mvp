@@ -14,9 +14,10 @@ import asyncio
 import os
 import sys
 
-from config import API_HASH, API_ID, WORKDIR
-from emoji_gen import OUT_DIR, make_text_tgs
 from pyrogram import Client, raw
+
+from gifts_mvp.modules.emoji.infrastructure.emoji_gen import OUT_DIR, make_text_tgs
+from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
 
 SESSION = "premium"
 KEYWORD = "⭐"  # har bir emoji'ga biriktiriladigan kalit (reference ham ⭐)

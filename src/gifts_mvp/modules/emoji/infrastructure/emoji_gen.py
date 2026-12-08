@@ -16,7 +16,7 @@ from lottie.exporters.core import export_tgs
 from lottie.utils.color import Color
 from lottie.utils.font import FontShape, TextJustify
 
-OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out_emoji")
+OUT_DIR = os.path.join(os.getenv("GIFTS_WORKDIR", os.getcwd()), "out_emoji")
 MAX_TGS = 64 * 1024  # Telegram limiti: 64 KB
 TARGET = 430  # matn 512 kanvasga shu o'lchamda sig'sin (margin bilan)
 DEFAULT_FONT = "DejaVu Sans"

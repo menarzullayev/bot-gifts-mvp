@@ -13,8 +13,9 @@ Birinchi marta: telefon raqam -> Telegramdan kelgan KOD -> (2FA bo'lsa parol).
 import asyncio
 import sys
 
-from config import API_HASH, API_ID, WORKDIR  # api_id/api_hash QAYTA ishlatiladi
 from pyrogram import Client
+
+from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR  # api_id/api_hash QAYTA ishlatiladi
 
 
 async def main(session_name: str):

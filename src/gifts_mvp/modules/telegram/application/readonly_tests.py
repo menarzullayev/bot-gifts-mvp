@@ -17,8 +17,9 @@ import asyncio
 import os
 import sys
 
-from config import API_HASH, API_ID, SESSION_NAME, WORKDIR
 from pyrogram import Client
+
+from gifts_mvp.shared.settings import API_HASH, API_ID, SESSION_NAME, WORKDIR
 
 SESSION_FILE = os.path.join(WORKDIR, f"{SESSION_NAME}.session")
 

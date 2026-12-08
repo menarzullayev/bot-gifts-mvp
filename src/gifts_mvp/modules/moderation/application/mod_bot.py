@@ -19,11 +19,12 @@ import sys
 import tempfile
 import time
 
-import mod_detector as det
-from config import API_HASH, API_ID, WORKDIR
 from pyrogram import Client, filters, idle
 from pyrogram.enums import ChatMembersFilter
 from pyrogram.handlers import ChatMemberUpdatedHandler, MessageHandler
+
+from gifts_mvp.modules.moderation.infrastructure import detector as det
+from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
 
 # ================= SOZLAMALAR =================
 SESSION = "gift_research"  # @narzullayevs (guruh admini)

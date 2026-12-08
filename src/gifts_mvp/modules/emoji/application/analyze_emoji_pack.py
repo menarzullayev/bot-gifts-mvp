@@ -13,8 +13,9 @@ import json
 import sys
 from collections import Counter
 
-from config import API_HASH, API_ID, WORKDIR
 from pyrogram import Client, raw
+
+from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
 
 MIME_LABEL = {
     "application/x-tgsticker": ".tgs (Lottie animatsion)",

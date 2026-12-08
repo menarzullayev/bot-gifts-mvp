@@ -11,7 +11,7 @@ import csv
 import glob
 import os
 
-import mod_detector as det
+from gifts_mvp.modules.moderation.infrastructure import detector as det
 
 TESTSET = "/home/nsn/Telegram/NSFW/testset"
 SEV = {"0_neutral": 0, "1_mild": 1, "2_medium": 2, "3_extreme": 3}

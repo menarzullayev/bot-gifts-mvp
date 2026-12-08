@@ -14,7 +14,7 @@ import os
 import sys
 from datetime import datetime
 
-import mod_detector as det
+from gifts_mvp.modules.moderation.infrastructure import detector as det
 
 IMG = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}
 VID = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v"}
