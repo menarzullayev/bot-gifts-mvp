@@ -118,3 +118,6 @@ DEP002 = ["kuricrypt"]
 module = ["tests.*"]
 disallow_untyped_defs = false
 disallow_untyped_calls = false
+
+[tool.tg-standard]
+logging = "gifts_mvp.shared.logs:configure_logging"
