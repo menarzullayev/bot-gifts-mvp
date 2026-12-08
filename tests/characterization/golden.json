@@ -1,0 +1,90 @@
+{
+ "count_files": 3,
+ "drugs_text": [
+  {
+   "drugs": false,
+   "matches": []
+  },
+  {
+   "drugs": false,
+   "matches": []
+  },
+  {
+   "drugs": false,
+   "matches": []
+  },
+  {
+   "drugs": true,
+   "matches": [
+    "kokain"
+   ]
+  },
+  {
+   "drugs": true,
+   "matches": [
+    "heroin",
+    "weed"
+   ]
+  },
+  {
+   "drugs": false,
+   "matches": []
+  }
+ ],
+ "emoji_and_set": [
+  [
+   "🧸",
+   42
+  ],
+  [
+   "",
+   null
+  ],
+  [
+   "",
+   null
+  ]
+ ],
+ "scan_folder": [
+  {
+   "dets": [],
+   "file": "a.jpg",
+   "h": 20,
+   "is_video": false,
+   "labels": "EXPOSED",
+   "model": "detected",
+   "score": 0.6,
+   "w": 10
+  },
+  {
+   "dets": [],
+   "file": "b.MP4",
+   "h": 4,
+   "is_video": true,
+   "labels": "",
+   "model": "low",
+   "score": 0.2,
+   "w": 4
+  },
+  {
+   "dets": [],
+   "file": "d.png",
+   "h": 20,
+   "is_video": false,
+   "labels": "",
+   "model": "zero",
+   "score": 0.0,
+   "w": 10
+  }
+ ],
+ "thresholds": [
+  0.55,
+  0.4
+ ],
+ "ts": [
+  null,
+  "2026-01-02",
+  "2023-11-14",
+  "not-a-number"
+ ]
+}
