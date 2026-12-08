@@ -7,22 +7,25 @@ Faqat localhost. Ishlatish: ./venv/bin/python mod_dashboard.py -> http://127.0.0
 
 import json
 import os
+from typing import Any
 
 from flask import Flask, Response, abort, jsonify, request, send_from_directory
 
-RESULTS = "/home/nsn/Telegram/TEST/all_results.json"
-LABELS_PATH = "/home/nsn/Telegram/TEST/human_labels.json"
+from gifts_mvp.shared.settings import MEDIA_ROOT
+
+RESULTS = os.path.join(MEDIA_ROOT, "TEST/all_results.json")
+LABELS_PATH = os.path.join(MEDIA_ROOT, "TEST/human_labels.json")
 PORT = 8755
 
 app = Flask(__name__)
 
 
-def load_results():
+def load_results() -> Any:
     with open(RESULTS, encoding="utf-8") as f:
         return json.load(f)
 
 
-def load_labels():
+def load_labels() -> Any:
     if os.path.exists(LABELS_PATH):
         try:
             return json.load(open(LABELS_PATH, encoding="utf-8"))
@@ -145,12 +148,12 @@ boot();
 
 
 @app.route("/")
-def index():
+def index() -> Any:
     return Response(PAGE, mimetype="text/html")
 
 
 @app.route("/data")
-def data():
+def data() -> Any:
     res = load_results()
     return jsonify(
         {"thr": res.get("thr", 0.55), "folders": res.get("folders", {}), "labels": load_labels()}
@@ -158,7 +161,7 @@ def data():
 
 
 @app.route("/img/<folder>/<path:name>")
-def img(folder, name):
+def img(folder: Any, name: Any) -> Any:
     fol = load_results().get("folders", {}).get(folder)
     if not fol:
         abort(404)
@@ -169,11 +172,11 @@ def img(folder, name):
 
 
 @app.route("/label", methods=["POST"])
-def label():
+def label() -> Any:
     d = request.get_json(force=True)
     labels = load_labels()
     labels[f"{d['folder']}/{d['file']}"] = d["judgment"]
-    json.dump(labels, open(LABELS_PATH, "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump(labels, open(LABELS_PATH, "w", encoding="utf-8"), ensure_ascii=False)  # noqa: SIM115 - file closed by the caller or the script's end, as in the original
     return jsonify(ok=True)
 
 

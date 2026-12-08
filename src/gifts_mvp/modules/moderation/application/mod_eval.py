@@ -10,17 +10,19 @@ Ishlatish: ./venv/bin/python mod_eval.py
 import csv
 import glob
 import os
+from typing import Any
 
-import mod_detector as det
+from gifts_mvp.modules.moderation.infrastructure import detector as det
+from gifts_mvp.shared.settings import MEDIA_ROOT
 
-TESTSET = "/home/nsn/Telegram/NSFW/testset"
+TESTSET = os.path.join(MEDIA_ROOT, "NSFW/testset")
 SEV = {"0_neutral": 0, "1_mild": 1, "2_medium": 2, "3_extreme": 3}
 IMG = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}
 VID = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v"}
 THR = det.NSFW_THRESHOLD
 
 
-def main():
+def main() -> Any:
     items = []  # (severity, path, is_video, raw_score, result)
     for folder, sev in SEV.items():
         for p in sorted(glob.glob(os.path.join(TESTSET, folder, "*"))):
@@ -42,13 +44,13 @@ def main():
     pos = [it for it in items if it[0] >= 1]
     neg = [it for it in items if it[0] == 0]
 
-    def hit(it, t=THR):
+    def hit(it: Any, t: Any = THR) -> Any:
         return it[3] >= t
 
-    TP = sum(hit(it) for it in pos)
-    FN = len(pos) - TP
-    FP = sum(hit(it) for it in neg)
-    TN = len(neg) - FP
+    TP = sum(hit(it) for it in pos)  # noqa: N806 - name kept from the original report script
+    FN = len(pos) - TP  # noqa: F841, N806 - name kept from the original report script; value kept from the original report script
+    FP = sum(hit(it) for it in neg)  # noqa: N806 - name kept from the original report script
+    TN = len(neg) - FP  # noqa: F841, N806 - name kept from the original report script; value kept from the original report script
     recall = TP / len(pos) if pos else 0.0
     prec = TP / (TP + FP) if (TP + FP) else 0.0
     fpr = FP / len(neg) if neg else 0.0
@@ -78,8 +80,8 @@ def main():
         print(f"  {t:>5.2f} {rm:>13.0%} {rl:>11.0%} {fp:>12.0%}")
 
     csv_path = os.path.join(TESTSET, "eval_results.csv")
-    with open(csv_path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:  # type: ignore[assignment]
+        w = csv.writer(f)  # type: ignore[arg-type]
         w.writerow(["severity", "file", "is_video", "raw_score", "nsfw@thr", "labels"])
         for sev, p, is_v, rs, r in items:
             w.writerow([sev, os.path.basename(p), is_v, rs, r["nsfw"], ";".join(r["labels"])])

@@ -15,20 +15,22 @@ Ishlatish:
 import asyncio
 import csv
 import os
+from typing import Any
 
-import mod_detector as det
-from config import API_HASH, API_ID, WORKDIR
 from pyrogram import Client, types
+
+from gifts_mvp.modules.moderation.infrastructure import detector as det
+from gifts_mvp.shared.settings import API_HASH, API_ID, MEDIA_ROOT, WORKDIR
 
 SESSION = "gift_research"  # @narzullayevs (admin)
 TARGET = "uzdevcommunity"
-NSFW_DIR = "/home/nsn/Telegram/NSFW"
+NSFW_DIR = os.path.join(MEDIA_ROOT, "NSFW")
 SCAN_EVENTS = 500  # nechta delete-event ko'rib chiqish
 MAX_MEDIA = 120  # ko'pi bilan nechta media yuklash
 MAX_BYTES = 25 * 1024 * 1024  # 25MB dan katta media o'tkazib yuboriladi
 
 
-def media_kind(msg):
+def media_kind(msg: Any) -> Any:
     if msg.photo:
         return ("photo", ".jpg", False)
     if msg.video:
@@ -48,7 +50,7 @@ def media_kind(msg):
     return None
 
 
-async def main():
+async def main() -> None:
     os.makedirs(NSFW_DIR, exist_ok=True)
     app = Client(SESSION, api_id=API_ID, api_hash=API_HASH, workdir=WORKDIR)
     await app.start()
@@ -56,12 +58,14 @@ async def main():
     n_media = n_nsfw = n_susp = n_missed = n_drug = n_events = 0
     try:
         chat = await app.get_chat(TARGET)
-        print(f"Guruh: {chat.title}  | admin-log o'qilyapti (delete-events)...")
+        print(f"Guruh: {chat.title}  | admin-log o'qilyapti (delete-events)...")  # type: ignore[union-attr]  # pyrogram returns Optional objects here; the old code relied on them being set
         async for ev in app.get_chat_event_log(
-            chat.id, filters=types.ChatEventLogFilters(message_deletions=True), limit=SCAN_EVENTS
+            chat.id,  # type: ignore[union-attr, arg-type]  # pyrogram returns Optional objects here
+            filters=types.ChatEventLogFilters(message_deletions=True),
+            limit=SCAN_EVENTS,
         ):
             n_events += 1
-            msg = ev.deleted_message
+            msg = ev.deleted_message  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
             if not msg:
                 continue
             cap = msg.caption or msg.text or ""
@@ -95,9 +99,9 @@ async def main():
             except Exception as e:
                 print(f"  yuklash xatosi evt{ev.id}: {type(e).__name__}")
                 continue
-            if not path or os.path.getsize(path) > MAX_BYTES:
-                if path and os.path.exists(path):
-                    os.remove(path)
+            if not path or os.path.getsize(path) > MAX_BYTES:  # type: ignore[arg-type]  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
+                if path and os.path.exists(path):  # type: ignore[arg-type]  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
+                    os.remove(path)  # type: ignore[arg-type]
                 continue
             n_media += 1
             try:
@@ -120,7 +124,7 @@ async def main():
             rows.append(
                 {
                     "event": ev.id,
-                    "file": os.path.basename(path),
+                    "file": os.path.basename(path),  # type: ignore[type-var]  # path is a str in this branch; the old code passed it to os functions
                     "kind": name,
                     "nsfw": r["nsfw"],
                     "score": r["score"],
@@ -135,7 +139,7 @@ async def main():
 
         # CSV
         csv_path = os.path.join(NSFW_DIR, "results.csv")
-        with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        with open(csv_path, "w", newline="", encoding="utf-8") as f:  # noqa: ASYNC230 - one-shot operator script; the blocking write is intended
             w = csv.DictWriter(
                 f,
                 fieldnames=[
@@ -163,14 +167,17 @@ async def main():
         print(f"  Narkotik-matn signali        : {n_drug}")
         if n_media:
             print(
-                f"\n  📊 NSFW recall (aniq)        : {n_nsfw}/{n_media} = {100 * n_nsfw / n_media:.0f}%"
+                f"\n  📊 NSFW recall (aniq)        : {n_nsfw}/{n_media} ="
+                f"{100 * n_nsfw / n_media:.0f}%"
             )
             print(
-                f"  📊 NSFW + shubhali           : {n_nsfw + n_susp}/{n_media} = {100 * (n_nsfw + n_susp) / n_media:.0f}%"
+                f"  📊 NSFW + shubhali           : {n_nsfw + n_susp}/{n_media} ="
+                f"{100 * (n_nsfw + n_susp) / n_media:.0f}%"
             )
         print(f"\n  CSV: {csv_path}")
         print(
-            "  ⚠️ Sinov tugagach: NSFW/ papkasini tozalang (rm -rf). CSAM bo'lsa -> Telegram'ga report."
+            "  ⚠️ Sinov tugagach: NSFW/ papkasini tozalang (rm -rf). CSAM bo'lsa ->"
+            "Telegram'ga report."
         )
     finally:
         await app.stop()

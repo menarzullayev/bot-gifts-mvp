@@ -12,9 +12,11 @@ import asyncio
 import json
 import sys
 from collections import Counter
+from typing import Any
 
-from config import API_HASH, API_ID, WORKDIR
 from pyrogram import Client, raw
+
+from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
 
 MIME_LABEL = {
     "application/x-tgsticker": ".tgs (Lottie animatsion)",
@@ -24,20 +26,20 @@ MIME_LABEL = {
 }
 
 
-def attr(doc, typename):
+def attr(doc: Any, typename: Any) -> Any:
     for a in doc.attributes:
         if type(a).__name__ == typename:
             return a
     return None
 
 
-async def main(short_name, session):
+async def main(short_name: Any, session: Any) -> None:
     app = Client(session, api_id=API_ID, api_hash=API_HASH, workdir=WORKDIR)
     await app.start()
     try:
         res = await app.invoke(
-            raw.functions.messages.GetStickerSet(
-                stickerset=raw.types.InputStickerSetShortName(short_name=short_name),
+            raw.functions.messages.GetStickerSet(  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
+                stickerset=raw.types.InputStickerSetShortName(short_name=short_name),  # type: ignore[attr-defined]  # kurigram re-exports raw types implicitly
                 hash=0,
             )
         )
@@ -51,7 +53,8 @@ async def main(short_name, session):
         print(f"  access_hash  : {s.access_hash}")
         print(f"  count        : {s.count}")
         print(
-            f"  emojis(type) : {getattr(s, 'emojis', False)}  | animated(tgs): {getattr(s, 'animated', False)}  | videos(webm): {getattr(s, 'videos', False)}"
+            f"  emojis(type) : {getattr(s, 'emojis', False)}  | animated(tgs):"
+            f"{getattr(s, 'animated', False)}  | videos(webm): {getattr(s, 'videos', False)}"
         )
         print(f"  documents olindi: {len(docs)}")
 
@@ -66,7 +69,8 @@ async def main(short_name, session):
         if sizes:
             print("\n================= FAYL O'LCHAMLARI =================")
             print(
-                f"  min: {min(sizes)} b | max: {max(sizes)} b | o'rtacha: {sum(sizes) // len(sizes)} b"
+                f"  min: {min(sizes)} b | max: {max(sizes)} b | o'rtacha:"
+                f"{sum(sizes) // len(sizes)} b"
             )
 
         rows = []
@@ -103,13 +107,13 @@ async def main(short_name, session):
 
         # RAW (birinchi 2 ta document) + set metadata
         rawpath = f"{WORKDIR}/emoji_{short_name}_raw.txt"
-        with open(rawpath, "w", encoding="utf-8") as f:
+        with open(rawpath, "w", encoding="utf-8") as f:  # noqa: ASYNC230 - one-shot operator script; the blocking write is intended
             f.write("===== StickerSet (set) RAW =====\n")
             f.write(str(s) + "\n\n")
             for i, d in enumerate(docs[:2], 1):
                 f.write(f"===== Document #{i} RAW =====\n{d}\n\n")
         jsonpath = f"{WORKDIR}/emoji_{short_name}.json"
-        with open(jsonpath, "w", encoding="utf-8") as f:
+        with open(jsonpath, "w", encoding="utf-8") as f:  # noqa: ASYNC230 - one-shot operator script; the blocking write is intended
             json.dump(
                 {
                     "set": {

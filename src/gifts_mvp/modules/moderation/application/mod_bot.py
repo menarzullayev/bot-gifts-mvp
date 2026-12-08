@@ -8,7 +8,8 @@ XAVFSIZLIK:
   Adminlar (siz) hech qachon ban qilinmaydi (whitelist).
 
 Ishlatish:
-    ./venv/bin/python mod_bot.py --check     # ulanish + guruh + adminlarni tekshirish (chiqib ketadi)
+    ./venv/bin/python mod_bot.py --check     # ulanish + guruh + adminlarni tekshirish
+    (chiqib ketadi)
     ./venv/bin/python mod_bot.py             # jonli tinglash (DRY_RUN)
 """
 
@@ -18,12 +19,14 @@ import shutil
 import sys
 import tempfile
 import time
+from typing import Any
 
-import mod_detector as det
-from config import API_HASH, API_ID, WORKDIR
 from pyrogram import Client, filters, idle
 from pyrogram.enums import ChatMembersFilter
 from pyrogram.handlers import ChatMemberUpdatedHandler, MessageHandler
+
+from gifts_mvp.modules.moderation.infrastructure import detector as det
+from gifts_mvp.shared.settings import API_HASH, API_ID, WORKDIR
 
 # ================= SOZLAMALAR =================
 SESSION = "gift_research"  # @narzullayevs (guruh admini)
@@ -33,20 +36,20 @@ LOG_TO_SAVED = True  # log'ni Saved Messages'ga ham yuborish
 FLOOD_WINDOW = 600  # yangi a'zo oynasi (sekund)
 # ==============================================
 
-admins = set()
-joins = {}  # user_id -> join timestamp
+admins: set[int] = set()
+joins: dict[int, float] = {}  # user_id -> join timestamp
 
 
-async def log(app, text):
+async def log(app: Any, text: Any) -> None:
     print(text, flush=True)
     if LOG_TO_SAVED:
-        try:
+        try:  # noqa: SIM105 - best-effort step: the error is ignored on purpose
             await app.send_message("me", text)
-        except Exception:
+        except Exception:  # noqa: S110 - best-effort step: the error is ignored on purpose
             pass
 
 
-async def enforce(app, message, reason, detail):
+async def enforce(app: Any, message: Any, reason: Any, detail: Any) -> None:
     u = message.from_user
     uid = u.id if u else None
     uname = ("@" + u.username) if (u and u.username) else f"id{uid}"
@@ -66,7 +69,7 @@ async def enforce(app, message, reason, detail):
         await log(app, head + f"  → ❌ harakat xatosi: {type(e).__name__}: {e}")
 
 
-async def on_message(app, message):
+async def on_message(app: Any, message: Any) -> None:
     try:
         text = message.text or message.caption or ""
         if text:
@@ -102,7 +105,8 @@ async def on_message(app, message):
                 else:
                     await log(
                         app,
-                        f"🟠 shubhali, tasdiqlanmadi: {r['susp_labels']} ({'cloud yo`q' if c is None else 'cloud toza'})",
+                        f"🟠 shubhali, tasdiqlanmadi: {r['susp_labels']}"
+                        f"({'cloud yo`q' if c is None else 'cloud toza'})",
                     )
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
@@ -110,16 +114,16 @@ async def on_message(app, message):
         print(f"on_message xato: {type(e).__name__}: {e}", flush=True)
 
 
-async def on_member(app, update):
+async def on_member(app: Any, update: Any) -> None:
     try:
         ncm = update.new_chat_member
         if ncm and ncm.user:
             joins[ncm.user.id] = time.time()
-    except Exception:
+    except Exception:  # noqa: S110 - best-effort step: the error is ignored on purpose
         pass
 
 
-async def setup(app):
+async def setup(app: Any) -> Any:
     me = await app.get_me()
     chat = await app.get_chat(TARGET)
     admins.clear()
@@ -130,7 +134,7 @@ async def setup(app):
     return me, chat
 
 
-async def main(check=False):
+async def main(check: Any = False) -> None:
     app = Client(SESSION, api_id=API_ID, api_hash=API_HASH, workdir=WORKDIR)
     await app.start()
     try:
@@ -146,7 +150,7 @@ async def main(check=False):
         app.add_handler(MessageHandler(on_message, filters.chat(TARGET) & ~filters.service))
         app.add_handler(ChatMemberUpdatedHandler(on_member))
         await log(app, "👂 Tinglash boshlandi. To'xtatish: Ctrl+C")
-        await idle()
+        await idle()  # type: ignore[no-untyped-call]  # pyrogram helper without type information
     finally:
         await app.stop()
 

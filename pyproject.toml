@@ -9,14 +9,25 @@ dependencies = [
     "kuricrypt==0.1.2",
 ]
 
+[project.optional-dependencies]
+# Heavy or platform tools; the core tests run without them.
+moderation = ["numpy>=2.0", "pillow>=11.0", "opennsfw2>=0.10", "nudenet>=3.4"]
+emoji = ["lottie>=0.7"]
+dashboard = ["flask>=3.0"]
+
 [dependency-groups]
 dev = [
+    "flask>=3.0",
+    "lottie>=0.7",
+    "numpy>=2.0",
+    "pillow>=11.0",
     "diff-cover==12.0.0",
     "mypy==2.4.1",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
     "ruff==0.17.6",
+    "types-requests>=2.32",
 ]
 
 [build-system]
@@ -24,7 +35,7 @@ requires = ["uv_build>=0.13.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "bot_gifts_mvp"
+module-name = "gifts_mvp"
 
 [tool.ruff]
 line-length = 100
@@ -32,47 +43,36 @@ target-version = "py314"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-# Uzbek texts use ‘ ’ and – as normal punctuation, not as look-alike ASCII.
-allowed-confusables = ["‘", "’", "–"]
+allowed-confusables = ["‘", "’", "–", "ʻ", "ʼ", "´"]
 select = [
     "E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "S", "ASYNC", "RUF", "PT", "T20",
     "DTZ", "TID",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
-# shortcut: legacy root scripts are not lint clean yet (CLI print, untyped subprocess and file use);
-# each file is moved into src/ and cleaned in a later pass. Remove an entry when its file is clean.
-"analyze_emoji_pack.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"analyze_gifts.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"create_emoji_set.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"emoji_gen.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"list_unlimited_raw.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"login.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"login_account.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"mod_bot.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"mod_dashboard.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"mod_detector.py" = ["RUF001", "RUF003", "T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"mod_eval.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"mod_eval_dir.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"mod_fetch_nsfw.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"mod_opennsfw_test.py" = ["RUF001", "RUF003", "T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"mod_scan_all.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
-"readonly_tests.py" = ["T201", "E501", "S603", "S607", "S108", "S110", "SIM105", "SIM115", "ASYNC230", "ASYNC240", "N806", "E741", "UP031", "DTZ005", "F841"]
+"tests/**" = ["S101", "PT018", "RUF059"]
+# Operator tools print their progress and results to the terminal; that output is the interface.
+"src/gifts_mvp/modules/**/application/*.py" = ["T201"]
+# Keyword lists of drug terms are written in Cyrillic on purpose (they match Telegram text).
+# The dashboard page is one embedded HTML/JS template; its long lines are page content.
+"src/gifts_mvp/modules/moderation/application/mod_dashboard.py" = ["E501"]
+# Services that print their progress to the terminal, like the application tools.
+"src/gifts_mvp/modules/moderation/infrastructure/detector.py" = ["RUF001", "RUF003", "T201"]
+"src/gifts_mvp/modules/emoji/infrastructure/emoji_gen.py" = ["T201"]
+
 [tool.mypy]
 python_version = "3.14"
 strict = true
 files = ["src", "tests"]
-# Legacy root scripts are excluded from mypy until they move into src/ (0007.6 temporary exception).
+
+# Packages without type information: opennsfw2 and nudenet (TensorFlow-based, extras only).
+[[tool.mypy.overrides]]
+module = ["opennsfw2", "opennsfw2.*", "nudenet", "nudenet.*", "lottie", "lottie.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 addopts = "-ra --import-mode=importlib --strict-markers"
 testpaths = ["tests"]
+pythonpath = ["src", "."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = ["db: needs a real database server (TEST_DATABASE_URL)"]
-
-[tool.coverage.run]
-source = ["."]
-branch = true
-omit = ["tests/*", ".venv/*"]

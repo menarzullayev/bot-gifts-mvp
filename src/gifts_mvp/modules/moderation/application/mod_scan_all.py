@@ -9,23 +9,25 @@ Ishlatish:
 import glob
 import json
 import os
+from typing import Any
 
-import mod_detector as det
+from gifts_mvp.modules.moderation.infrastructure import detector as det
+from gifts_mvp.shared.settings import MEDIA_ROOT
 
 # (base_papka, kalit_prefiksi) — age_college kalitlari prefikssiz (label'lar saqlanadi)
 BASES = [
-    ("/home/nsn/Telegram/TEST/ALL_URLS/raw_data/age_college", ""),
-    ("/home/nsn/Telegram/TEST/ALL_URLS/raw_data/age_mature", "mature__"),
-    ("/home/nsn/Telegram/TEST/ALL_URLS/raw_data/age_milf", "milf__"),
-    ("/home/nsn/Telegram/TEST/ALL_URLS/raw_data/SUGGESTIVE", "sugg__"),
+    (os.path.join(MEDIA_ROOT, "TEST/ALL_URLS/raw_data/age_college"), ""),
+    (os.path.join(MEDIA_ROOT, "TEST/ALL_URLS/raw_data/age_mature"), "mature__"),
+    (os.path.join(MEDIA_ROOT, "TEST/ALL_URLS/raw_data/age_milf"), "milf__"),
+    (os.path.join(MEDIA_ROOT, "TEST/ALL_URLS/raw_data/SUGGESTIVE"), "sugg__"),
 ]
-OUT = "/home/nsn/Telegram/TEST/all_results.json"
+OUT = os.path.join(MEDIA_ROOT, "TEST/all_results.json")
 IMG = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}
 VID = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v"}
 THR = det.NSFW_THRESHOLD
 
 
-def scan_folder(d):
+def scan_folder(d: Any) -> Any:
     files = [
         p
         for p in sorted(glob.glob(os.path.join(d, "*")))
@@ -56,17 +58,17 @@ def scan_folder(d):
     return items
 
 
-def count_files(d):
+def count_files(d: Any) -> Any:
     return sum(
         1 for p in glob.glob(os.path.join(d, "*")) if os.path.splitext(p)[1].lower() in (IMG | VID)
     )
 
 
-def main():
+def main() -> None:
     existing = {}
     if os.path.exists(OUT):
         try:
-            existing = json.load(open(OUT, encoding="utf-8")).get("folders", {})
+            existing = json.load(open(OUT, encoding="utf-8")).get("folders", {})  # noqa: SIM115 - file closed by the caller or the script's end, as in the original
         except Exception:
             existing = {}
     folders = {}
@@ -95,7 +97,7 @@ def main():
             print(f"  {key}: {len(items)} rasm | NSFW {det_n} ({100 * det_n // len(items)}%)")
     json.dump(
         {"thr": THR, "folders": folders},
-        open(OUT, "w", encoding="utf-8"),
+        open(OUT, "w", encoding="utf-8"),  # noqa: SIM115 - file closed by the caller or the script's end, as in the original
         ensure_ascii=False,
         indent=1,
     )

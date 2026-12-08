@@ -10,15 +10,17 @@ import json
 import os
 import sys
 from datetime import UTC, datetime
+from typing import Any
 
-from config import API_HASH, API_ID, SESSION_NAME, WORKDIR
 from pyrogram import Client
+
+from gifts_mvp.shared.settings import API_HASH, API_ID, SESSION_NAME, WORKDIR
 
 SESSION_FILE = os.path.join(WORKDIR, f"{SESSION_NAME}.session")
 TEDDY_ID = 5170233102089322756  # 🧸
 
 
-def ts(v):
+def ts(v: Any) -> Any:
     if v is None:
         return None
     try:
@@ -29,7 +31,7 @@ def ts(v):
         return str(v)
 
 
-def emoji_and_set(raw):
+def emoji_and_set(raw: Any) -> Any:
     emoji, sset = "", None
     stk = getattr(raw, "sticker", None)
     if stk:
@@ -42,8 +44,8 @@ def emoji_and_set(raw):
     return emoji, sset
 
 
-async def main():
-    if not os.path.exists(SESSION_FILE):
+async def main() -> None:
+    if not os.path.exists(SESSION_FILE):  # noqa: ASYNC240 - one-shot operator script; the blocking path check is intended
         print("❌ login.py avval ishga tushirilsin")
         sys.exit(1)
 
@@ -57,7 +59,7 @@ async def main():
             emoji, sset = emoji_and_set(r)
             rows.append(
                 {
-                    "id": r.id,
+                    "id": r.id,  # type: ignore[union-attr]  # pyrogram returns Optional objects here; the old code relied on them being set
                     "emoji": emoji,
                     "stickerset_id": sset,
                     "stars": getattr(r, "stars", None),
@@ -102,12 +104,14 @@ async def main():
         same_set = [r for r in rows if teddy_set and r["stickerset_id"] == teddy_set]
         print("\n================= 🧸 AYIQCHA TAHLILI =================")
         print(
-            f"  Ayiqcha (id={TEDDY_ID}): limited={teddy['limited']} sold_out={teddy['sold_out']} stars={teddy['stars']}"
+            f"  Ayiqcha (id={TEDDY_ID}): limited={teddy['limited']} "  # type: ignore[index]  # pyrogram result dict is Optional here
+            f"sold_out={teddy['sold_out']} stars={teddy['stars']}"  # type: ignore[index]  # pyrogram result dict is Optional here
         )
         print(f"  Bir xil emoji (🧸) giftlar soni        : {len(same_emoji)}")
         for r in same_emoji:
             print(
-                f"     - id={r['id']} stars={r['stars']} limited={r['limited']} sold_out={r['sold_out']} remains={r['avail_remains']}/{r['avail_total']}"
+                f"     - id={r['id']} stars={r['stars']} limited={r['limited']}"
+                f"sold_out={r['sold_out']} remains={r['avail_remains']}/{r['avail_total']}"
             )
         print(f"  Ayiqcha sticker-set'idagi giftlar     : {len(same_set)}")
 
@@ -119,19 +123,24 @@ async def main():
         for r in buyable_limited:
             rem = f"{r['avail_remains']}/{r['avail_total']}"
             print(
-                f"{r['id']!s:>20} {r['stars']!s:>6} {rem:>14} {r['upgrade_stars'] or '-'!s:>8} {str(r['require_premium'])[:1]:>5}  {r['emoji']:<3}  {r['title'] or ''}"
+                f"{r['id']!s:>20} {r['stars']!s:>6} {rem:>14}"
+                f"{r['upgrade_stars'] or '-'!s:>8} {str(r['require_premium'])[:1]:>5}  "
+                f"{r['emoji']:<3}  {r['title'] or ''}"
             )
 
         # ---- SOLD OUT namuna (sotib bo'lmaydi, faqat resale) ----
         print(
-            f"\n========== SOLD_OUT (sotib BO'LMAYDI) — namuna 15 ta / jami {len(soldout)} =========="
+            f"\n========== SOLD_OUT (sotib BO'LMAYDI) — namuna 15 ta / jami {len(soldout)}"
+            f"=========="
         )
         for r in soldout[:15]:
             print(
-                f"  id={r['id']} {str(r['stars']) + '⭐':>7} emoji={r['emoji']:<3} upgrade={r['upgrade_stars'] or '-'} resale={r['avail_resale'] or '-'} last_sale={r['last_sale']}"
+                f"  id={r['id']} {str(r['stars']) + '⭐':>7} emoji={r['emoji']:<3}"
+                f"upgrade={r['upgrade_stars'] or '-'} "
+                f"resale={r['avail_resale'] or '-'} last_sale={r['last_sale']}"
             )
 
-        with open(os.path.join(WORKDIR, "gifts_full_analysis.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(WORKDIR, "gifts_full_analysis.json"), "w", encoding="utf-8") as f:  # noqa: ASYNC230 - one-shot operator script; the blocking write is intended
             json.dump(rows, f, ensure_ascii=False, indent=2, default=str)
         print("\n✅ To'liq tahlil (149 ta) saqlandi: gifts_full_analysis.json")
     finally:

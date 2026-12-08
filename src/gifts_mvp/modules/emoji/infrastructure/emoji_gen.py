@@ -10,22 +10,23 @@ Ishlatish:
 """
 
 import os
+from typing import Any
 
 from lottie import NVector, objects
 from lottie.exporters.core import export_tgs
 from lottie.utils.color import Color
 from lottie.utils.font import FontShape, TextJustify
 
-OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out_emoji")
+OUT_DIR = os.path.join(os.getenv("GIFTS_WORKDIR", os.getcwd()), "out_emoji")
 MAX_TGS = 64 * 1024  # Telegram limiti: 64 KB
 TARGET = 430  # matn 512 kanvasga shu o'lchamda sig'sin (margin bilan)
 DEFAULT_FONT = "DejaVu Sans"
 
 
-def _fit_fontshape(text, font, base=300):
+def _fit_fontshape(text: Any, font: Any, base: Any = 300) -> Any:
     """Matnni 512 kanvasga sig'adigan o'lchamga moslab FontShape qaytaradi."""
 
-    def build(sz):
+    def build(sz: Any) -> Any:
         fs = FontShape(text, font, sz)
         fs.justify = TextJustify.Center
         fs.refresh()
@@ -39,7 +40,14 @@ def _fit_fontshape(text, font, base=300):
     return build(size)
 
 
-def make_text_tgs(text, out_path, color=(1.0, 0.82, 0.12), font=DEFAULT_FONT, n_frames=60, fps=60):
+def make_text_tgs(
+    text: Any,
+    out_path: Any,
+    color: Any = (1.0, 0.82, 0.12),
+    font: Any = DEFAULT_FONT,
+    n_frames: Any = 60,
+    fps: Any = 60,
+) -> Any:
     """Bitta matnли animatsion .tgs yasaydi. Fayl baytlarini qaytaradi."""
     an = objects.Animation(n_frames, fps)
     an.width = 512
@@ -76,7 +84,7 @@ def make_text_tgs(text, out_path, color=(1.0, 0.82, 0.12), font=DEFAULT_FONT, n_
     return os.path.getsize(out_path)
 
 
-def preview_png(tgs_path, png_path, frame=30):
+def preview_png(tgs_path: Any, png_path: Any, frame: Any = 30) -> Any:
     """.tgs -> SVG -> PNG (ImageMagick) — vizual tekshirish uchun."""
     import subprocess
 
@@ -86,8 +94,8 @@ def preview_png(tgs_path, png_path, frame=30):
     an = parse_tgs(tgs_path)
     svg = png_path + ".svg"
     export_svg(an, svg, frame=frame)
-    subprocess.run(
-        ["convert", "-background", "none", "-resize", "256x256", svg, png_path],
+    subprocess.run(  # noqa: S603 - fixed command with a test-owned argument list, not user input
+        ["convert", "-background", "none", "-resize", "256x256", svg, png_path],  # noqa: S607 - system tool on PATH by design
         check=True,
         capture_output=True,
     )

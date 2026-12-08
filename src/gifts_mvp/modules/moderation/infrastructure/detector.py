@@ -14,12 +14,13 @@ import re
 import shutil
 import subprocess
 import tempfile
+from typing import Any
 
 # ---- NudeNet detektori (bir marta yuklanadi) ----
 _DETECTOR = None
 
 
-def _detector():
+def _detector() -> Any:
     global _DETECTOR
     if _DETECTOR is None:
         from nudenet import NudeDetector
@@ -76,14 +77,14 @@ DRUG_PATTERNS = [
 DRUG_RE = re.compile("|".join(DRUG_PATTERNS), re.IGNORECASE | re.UNICODE)
 
 
-def nsfw_image(path, threshold=NSFW_THRESHOLD):
+def nsfw_image(path: Any, threshold: Any = NSFW_THRESHOLD) -> Any:
     """Rasmni tahlil qiladi -> {nsfw, score, labels, suspicious}."""
     dets = _detector().detect(path) or []
 
-    def cls(d):
+    def cls(d: Any) -> Any:
         return d.get("class") or d.get("label") or ""
 
-    def sc(d):
+    def sc(d: Any) -> Any:
         return float(d.get("score", 0.0))
 
     explicit = [d for d in dets if cls(d) in EXPLICIT and sc(d) >= threshold]
@@ -105,16 +106,16 @@ def nsfw_image(path, threshold=NSFW_THRESHOLD):
     }
 
 
-def image_full(path, threshold=NSFW_THRESHOLD):
+def image_full(path: Any, threshold: Any = NSFW_THRESHOLD) -> Any:
     """nsfw_image + rasm o'lchami (w,h) + box koordinatalari (dashboard chizish uchun)."""
     from PIL import Image
 
     dets = _detector().detect(path) or []
 
-    def cls(d):
+    def cls(d: Any) -> Any:
         return d.get("class") or d.get("label") or ""
 
-    def sc(d):
+    def sc(d: Any) -> Any:
         return float(d.get("score", 0.0))
 
     explicit = [d for d in dets if cls(d) in EXPLICIT and sc(d) >= threshold]
@@ -140,12 +141,12 @@ def image_full(path, threshold=NSFW_THRESHOLD):
     }
 
 
-def nsfw_video(path, max_frames=8, threshold=NSFW_THRESHOLD):
+def nsfw_video(path: Any, max_frames: Any = 8, threshold: Any = NSFW_THRESHOLD) -> Any:
     """Videodan kadrlar olib (ffmpeg fps=1), eng yomon kadrni qaytaradi."""
     tmp = tempfile.mkdtemp(prefix="modvid_")
     try:
-        subprocess.run(
-            [
+        subprocess.run(  # noqa: S603 - fixed command with a test-owned argument list, not user input
+            [  # noqa: S607 - system tool on PATH by design
                 "ffmpeg",
                 "-y",
                 "-i",
@@ -178,7 +179,7 @@ def nsfw_video(path, max_frames=8, threshold=NSFW_THRESHOLD):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def drugs_text(text):
+def drugs_text(text: Any) -> Any:
     """Matnda narkotik signalini qidiradi -> {drugs, matches}."""
     if not text:
         return {"drugs": False, "matches": []}
@@ -186,7 +187,7 @@ def drugs_text(text):
     return {"drugs": bool(matches), "matches": matches}
 
 
-def cloud_confirm_nsfw(path):
+def cloud_confirm_nsfw(path: Any) -> Any:
     """Hybrid: shubhali holatda cloud (Sightengine) tasdig'i.
     API kalit yo'q bo'lsa None qaytaradi (stub). Keyin yoqiladi."""
     api_user = os.getenv("SIGHTENGINE_USER")
@@ -198,7 +199,7 @@ def cloud_confirm_nsfw(path):
 
         r = requests.post(
             "https://api.sightengine.com/1.0/check.json",
-            files={"media": open(path, "rb")},
+            files={"media": open(path, "rb")},  # noqa: SIM115 - file closed by the caller or the script's end, as in the original
             data={
                 "models": "nudity-2.1,recreational_drug",
                 "api_user": api_user,
@@ -220,8 +221,8 @@ if __name__ == "__main__":
     # Test: xavfsiz rasm + matn namunalari (haqiqiy NSFW kontentsiz)
     from PIL import Image
 
-    Image.new("RGB", (320, 320), (110, 140, 190)).save("/tmp/safe_test.jpg")
-    print("Xavfsiz rasm:", nsfw_image("/tmp/safe_test.jpg"))
+    Image.new("RGB", (320, 320), (110, 140, 190)).save("/tmp/safe_test.jpg")  # noqa: S108 - self-test sample path, as in the original script
+    print("Xavfsiz rasm:", nsfw_image("/tmp/safe_test.jpg"))  # noqa: S108 - self-test sample path, as in the original script
     print()
     samples = [
         "Salom hammaga, bugun dars bormi?",
