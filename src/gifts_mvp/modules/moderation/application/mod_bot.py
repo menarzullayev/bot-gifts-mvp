@@ -31,6 +31,7 @@ from pyrogram.raw.functions.ping import Ping
 
 from gifts_mvp.modules.moderation.infrastructure import detector as det
 from gifts_mvp.shared import health, logs, monitoring
+from gifts_mvp.shared.context_kurigram import log_context
 from gifts_mvp.shared.i18n import Translator
 from gifts_mvp.shared.settings import API_HASH, API_ID, MOD_BOT_HTTP_PORT, MOD_BOT_LANG, WORKDIR
 
@@ -84,6 +85,7 @@ async def enforce(app: Any, message: Any, reason: str, detail: str) -> None:
         await log(app, f"{head}  {T('action-failed', error=f'{type(e).__name__}: {e}')}")
 
 
+@log_context
 async def on_message(app: Any, message: Any) -> None:
     try:
         text = message.text or message.caption or ""
@@ -130,6 +132,7 @@ async def on_message(app: Any, message: Any) -> None:
         logger.error(T("message-error", error=f"{type(e).__name__}: {e}"))
 
 
+@log_context
 async def on_member(app: Any, update: Any) -> None:
     try:
         ncm = update.new_chat_member
