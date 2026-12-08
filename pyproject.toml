@@ -7,6 +7,7 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
     "kurigram==2.2.28",
     "kuricrypt==0.1.2",
+    "requests>=2.32",
     "sentry-sdk==3.0.1",
     "structlog==26.1.0",
     "prometheus-client==0.26.0",
@@ -16,13 +17,13 @@ dependencies = [
 [project.optional-dependencies]
 # Heavy or platform tools; the core tests run without them.
 moderation = ["numpy>=2.0", "pillow>=11.0", "opennsfw2>=0.10", "nudenet>=3.4"]
-emoji = ["lottie>=0.7"]
+emoji = ["lottie[text]>=0.7"]
 dashboard = ["flask>=3.0"]
 
 [dependency-groups]
 dev = [
     "flask>=3.0",
-    "lottie>=0.7",
+    "lottie[text]>=0.7",
     "numpy>=2.0",
     "pillow>=11.0",
     "diff-cover==12.0.0",
@@ -32,6 +33,8 @@ dev = [
     "pytest-cov==7.1.0",
     "ruff==0.17.6",
     "types-requests>=2.32",
+    "import-linter>=2.17",
+    "deptry>=0.25.1",
 ]
 
 [build-system]
@@ -80,3 +83,29 @@ testpaths = ["tests"]
 pythonpath = ["src", "."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.importlinter]
+root_packages = ["gifts_mvp"]
+
+[[tool.importlinter.contracts]]
+name = "shared does not depend on feature modules"
+type = "forbidden"
+source_modules = ["gifts_mvp.shared"]
+forbidden_modules = ["gifts_mvp.modules"]
+
+[[tool.importlinter.contracts]]
+name = "emoji: application above infrastructure"
+type = "layers"
+layers = ["gifts_mvp.modules.emoji.application", "gifts_mvp.modules.emoji.infrastructure"]
+
+[[tool.importlinter.contracts]]
+name = "moderation: application above infrastructure"
+type = "layers"
+layers = ["gifts_mvp.modules.moderation.application", "gifts_mvp.modules.moderation.infrastructure"]
+
+[tool.deptry]
+known_first_party = ["gifts_mvp"]
+
+[tool.deptry.per_rule_ignores]
+# kuricrypt is loaded by kurigram at runtime for its native crypto speed-up, not imported here.
+DEP002 = ["kuricrypt"]

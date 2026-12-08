@@ -25,11 +25,11 @@ def _install_fakes() -> None:
     os.environ.setdefault("GIFTS_WORKDIR", str(ROOT))
     if "pyrogram" not in sys.modules:
         pg = types.ModuleType("pyrogram")
-        pg.Client = object  # type: ignore[attr-defined]
-        pg.raw = SimpleNamespace()  # type: ignore[attr-defined]
-        pg.types = SimpleNamespace()  # type: ignore[attr-defined]
-        pg.filters = SimpleNamespace()  # type: ignore[attr-defined]
-        pg.idle = lambda: None  # type: ignore[attr-defined]
+        pg.Client = object  # type: ignore[attr-defined]  # test stub: replaces an untyped pyrogram module attribute
+        pg.raw = SimpleNamespace()  # type: ignore[attr-defined]  # test stub: replaces an untyped pyrogram module attribute
+        pg.types = SimpleNamespace()  # type: ignore[attr-defined]  # test stub: replaces an untyped pyrogram module attribute
+        pg.filters = SimpleNamespace()  # type: ignore[attr-defined]  # test stub: replaces an untyped pyrogram module attribute
+        pg.idle = lambda: None  # type: ignore[attr-defined]  # test stub: replaces an untyped pyrogram module attribute
         sys.modules["pyrogram"] = pg
 
 
