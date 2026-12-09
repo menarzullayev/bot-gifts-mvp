@@ -40,13 +40,19 @@ def send(url: str) -> None:
         log.warning("heartbeat ping failed: %s", type(e).__name__)
 
 
-async def heartbeat(key: str, process: str, is_healthy: Callable[[], bool]) -> None:
-    """Ping /start, then every INTERVAL: plain when healthy, /fail when not, until cancelled."""
-    base = check_url(key, process)
-    await asyncio.to_thread(send, ping_url(base, "/start"))
+async def heartbeat(key: str | None, process: str, is_healthy: Callable[[], bool]) -> None:
+    """Ping /start, then every INTERVAL: plain when healthy, /fail when not, until cancelled.
+
+    The loop always runs; without a key it evaluates readiness and sends nothing (0008.11c).
+    """
+    base = check_url(key, process) if key else ""
+    if key:
+        await asyncio.to_thread(send, ping_url(base, "/start"))
     while True:
         await asyncio.sleep(INTERVAL)
-        await asyncio.to_thread(send, ping_url(base, "" if is_healthy() else "/fail"))
+        healthy = is_healthy()
+        if key:
+            await asyncio.to_thread(send, ping_url(base, "" if healthy else "/fail"))
 
 
 def scrub(event: Event, hint: Hint) -> Event | None:
@@ -66,8 +72,21 @@ def init_sentry(env: Mapping[str, str]) -> bool:
         return False
     sentry_sdk.init(
         dsn=dsn,
-        integrations=[LoggingIntegration(event_level=logging.ERROR)],
         before_send=scrub,
+        # No frame variables, cookies, URL params, request bodies or queues (template guard).
+        data_collection={
+            "user_info": False,
+            "stack_frame_variables": False,
+            "http_bodies": [],
+            "cookies": {"mode": "off"},
+            "url_query_params": {"mode": "off"},
+            "database_query_data": False,
+            "queues": False,
+        },
+        max_breadcrumbs=0,
+        auto_enabling_integrations=False,
+        # Handlers catch and log their errors: this is what sends them (level=None: no breadcrumbs).
+        integrations=[LoggingIntegration(level=None, event_level=logging.ERROR)],
         traces_sample_rate=0.0,
     )
     return True

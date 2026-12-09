@@ -187,8 +187,8 @@ async def main(check: bool = False) -> None:
             health.probe_telegram(readiness, lambda: app.invoke(Ping(ping_id=secrets.randbits(63))))
         )
         key = monitoring.heartbeat_key(os.environ)
-        if key:
-            beat = asyncio.create_task(monitoring.heartbeat(key, "mod-bot", readiness.ready))
+        # Always started: without a key the loop still evaluates readiness and sends nothing.
+        beat = asyncio.create_task(monitoring.heartbeat(key, "mod-bot", readiness.ready))
         await idle()  # type: ignore[no-untyped-call]  # pyrogram helper without type information
     finally:
         for task in (beat, probe):
