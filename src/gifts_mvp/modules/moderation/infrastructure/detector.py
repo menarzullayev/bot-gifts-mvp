@@ -193,6 +193,9 @@ def drugs_text(text: Any) -> Any:
     return {"drugs": bool(matches), "matches": matches}
 
 
+SIGHTENGINE_URL = "https://api.sightengine.com/1.0/check.json"
+
+
 @external_retry()
 async def _sightengine_check(path: str, api_user: str, api_secret: str) -> dict[str, Any]:
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as session:
@@ -202,7 +205,8 @@ async def _sightengine_check(path: str, api_user: str, api_secret: str) -> dict[
         form.add_field("api_secret", api_secret)
         media = await asyncio.to_thread(Path(path).read_bytes)
         form.add_field("media", media, filename=os.path.basename(path))
-        async with session.post("https://api.sightengine.com/1.0/check.json", data=form) as resp:
+        async with session.post(SIGHTENGINE_URL, data=form) as resp:
+            resp.raise_for_status()  # a 5xx must raise so external_retry sees it
             data: dict[str, Any] = await resp.json()
             return data
 

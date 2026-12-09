@@ -1,13 +1,18 @@
-"""Cloud NSFW confirmation (Sightengine) over aiohttp: parsing, no-key skip and a retried 503."""
+"""Cloud NSFW confirmation (Sightengine) over aiohttp: scores, no-key skip and a retried 503.
 
+A local aiohttp TestServer stands in for the API (aioresponses 0.7.9 breaks with aiohttp 3.14).
+"""
+
+from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import Any
 
 import pytest
-from aioresponses import aioresponses
+import pytest_asyncio
+from aiohttp import web
+from aiohttp.test_utils import TestServer
 
 from gifts_mvp.modules.moderation.infrastructure import detector
-
-URL = "https://api.sightengine.com/1.0/check.json"
 
 
 @pytest.fixture
@@ -16,16 +21,32 @@ def keys(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SIGHTENGINE_SECRET", "secret")
 
 
+@pytest_asyncio.fixture
+async def api(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[dict[str, Any]]:
+    state: dict[str, Any] = {"responses": []}
+
+    async def check(_request: web.Request) -> web.Response:
+        return state["responses"].pop(0)
+
+    app = web.Application()
+    app.router.add_post("/check.json", check)
+    server = TestServer(app)
+    await server.start_server()
+    monkeypatch.setattr(detector, "SIGHTENGINE_URL", str(server.make_url("/check.json")))
+    try:
+        yield state
+    finally:
+        await server.close()
+
+
 @pytest.mark.asyncio
-async def test_cloud_confirm_parses_the_scores(tmp_path: Path, keys: None) -> None:
+async def test_cloud_confirm_parses_the_scores(tmp_path: Path, keys: None, api: dict) -> None:
     image = tmp_path / "a.jpg"
     image.write_bytes(b"not-a-real-image")
-    with aioresponses() as mocked:
-        mocked.post(
-            URL,
-            payload={"nudity": {"sexual_activity": 0.97}, "recreational_drug": {"prob": 0.1}},
-        )
-        result = await detector.cloud_confirm_nsfw(str(image))
+    api["responses"] = [
+        web.json_response({"nudity": {"sexual_activity": 0.97}, "recreational_drug": {"prob": 0.1}})
+    ]
+    result = await detector.cloud_confirm_nsfw(str(image))
     assert result == {"nsfw": True, "drug": False, "sexual": 0.97, "drug_prob": 0.1}
 
 
@@ -39,11 +60,13 @@ async def test_cloud_confirm_is_skipped_without_keys(
 
 
 @pytest.mark.asyncio
-async def test_transient_503_is_retried_once(tmp_path: Path, keys: None) -> None:
+async def test_transient_503_is_retried_once(tmp_path: Path, keys: None, api: dict) -> None:
     image = tmp_path / "a.jpg"
     image.write_bytes(b"x")
-    with aioresponses() as mocked:
-        mocked.post(URL, status=503)
-        mocked.post(URL, payload={"nudity": {"sexual_activity": 0.1}})
-        result = await detector.cloud_confirm_nsfw(str(image))
+    api["responses"] = [
+        web.Response(status=503),
+        web.json_response({"nudity": {"sexual_activity": 0.1}}),
+    ]
+    result = await detector.cloud_confirm_nsfw(str(image))
     assert result == {"nsfw": False, "drug": False, "sexual": 0.1, "drug_prob": 0}
+    assert api["responses"] == []
