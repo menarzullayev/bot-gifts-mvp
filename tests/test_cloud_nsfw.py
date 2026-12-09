@@ -26,7 +26,8 @@ async def api(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[dict[str, Any]]:
     state: dict[str, Any] = {"responses": []}
 
     async def check(_request: web.Request) -> web.Response:
-        return state["responses"].pop(0)
+        response: web.Response = state["responses"].pop(0)
+        return response
 
     app = web.Application()
     app.router.add_post("/check.json", check)
@@ -40,7 +41,9 @@ async def api(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[dict[str, Any]]:
 
 
 @pytest.mark.asyncio
-async def test_cloud_confirm_parses_the_scores(tmp_path: Path, keys: None, api: dict) -> None:
+async def test_cloud_confirm_parses_the_scores(
+    tmp_path: Path, keys: None, api: dict[str, Any]
+) -> None:
     image = tmp_path / "a.jpg"
     image.write_bytes(b"not-a-real-image")
     api["responses"] = [
@@ -60,7 +63,9 @@ async def test_cloud_confirm_is_skipped_without_keys(
 
 
 @pytest.mark.asyncio
-async def test_transient_503_is_retried_once(tmp_path: Path, keys: None, api: dict) -> None:
+async def test_transient_503_is_retried_once(
+    tmp_path: Path, keys: None, api: dict[str, Any]
+) -> None:
     image = tmp_path / "a.jpg"
     image.write_bytes(b"x")
     api["responses"] = [
