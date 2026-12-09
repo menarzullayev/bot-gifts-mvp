@@ -14,6 +14,7 @@ from flask import Flask, Response, abort, jsonify, request, send_from_directory
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 
 from gifts_mvp.shared import logs
+from gifts_mvp.shared.context_wsgi import WSGIRequestLogContext
 from gifts_mvp.shared.settings import MEDIA_ROOT
 
 RESULTS = os.path.join(MEDIA_ROOT, "TEST/all_results.json")
@@ -23,6 +24,7 @@ LABEL_SAVES = Counter("dashboard_label_saves_total", "Human labels saved from th
 logger = logging.getLogger("mod_dashboard")
 
 app = Flask(__name__)
+app.wsgi_app = WSGIRequestLogContext(app.wsgi_app)
 
 
 def load_results() -> Any:

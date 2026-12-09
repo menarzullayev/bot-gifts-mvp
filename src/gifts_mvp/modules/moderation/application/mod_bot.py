@@ -118,7 +118,7 @@ async def on_message(app: Any, message: Any) -> None:
                 detail = T("detail-nsfw", labels=str(r["labels"]), score=str(r["score"]))
                 await enforce(app, message, T("reason-nsfw"), detail)
             elif r.get("suspicious"):
-                c = det.cloud_confirm_nsfw(path)  # hybrid (kalit bo'lsa)
+                c = await det.cloud_confirm_nsfw(path)  # hybrid (kalit bo'lsa)
                 if c and c.get("nsfw"):
                     detail = T("detail-cloud", sexual=str(c.get("sexual")))
                     await enforce(app, message, T("reason-nsfw-cloud"), detail)

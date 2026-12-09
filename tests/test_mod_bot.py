@@ -127,6 +127,13 @@ def test_photo_nsfw_is_enforced(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "labels=['EXPOSED'] score=0.9" in app.sent[-1]
 
 
+def _cloud(value):
+    async def confirm(_path):
+        return value
+
+    return confirm
+
+
 def test_suspicious_photo_without_cloud_confirmation_is_only_logged(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -135,7 +142,7 @@ def test_suspicious_photo_without_cloud_confirmation_is_only_logged(
         "nsfw_image",
         lambda _: {"nsfw": False, "suspicious": True, "susp_labels": ["X"]},
     )
-    monkeypatch.setattr(detector, "cloud_confirm_nsfw", lambda _: None)
+    monkeypatch.setattr(detector, "cloud_confirm_nsfw", _cloud(None))
     app = FakeApp()
     asyncio.run(mod_bot.on_message(app, FakeMessage(photo=True)))
     assert "tasdiqlanmadi" in app.sent[-1]
@@ -148,7 +155,7 @@ def test_cloud_clean_suspicious_photo_is_not_enforced(monkeypatch: pytest.Monkey
         "nsfw_image",
         lambda _: {"nsfw": False, "suspicious": True, "susp_labels": ["X"]},
     )
-    monkeypatch.setattr(detector, "cloud_confirm_nsfw", lambda _: {"nsfw": False})
+    monkeypatch.setattr(detector, "cloud_confirm_nsfw", _cloud({"nsfw": False}))
     monkeypatch.setattr(mod_bot, "DRY_RUN", False)
     app, msg = FakeApp(), FakeMessage(photo=True)
     asyncio.run(mod_bot.on_message(app, msg))
@@ -162,7 +169,7 @@ def test_cloud_confirmed_nsfw_is_enforced(monkeypatch: pytest.MonkeyPatch) -> No
         "nsfw_image",
         lambda _: {"nsfw": False, "suspicious": True, "susp_labels": ["X"]},
     )
-    monkeypatch.setattr(detector, "cloud_confirm_nsfw", lambda _: {"nsfw": True, "sexual": 0.97})
+    monkeypatch.setattr(detector, "cloud_confirm_nsfw", _cloud({"nsfw": True, "sexual": 0.97}))
     app = FakeApp()
     asyncio.run(mod_bot.on_message(app, FakeMessage(photo=True)))
     assert "NSFW(cloud)" in app.sent[-1]

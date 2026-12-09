@@ -8,13 +8,19 @@ Moderatsiya aniqlash dvigateli (DETECTION ENGINE).
 Hammasi sof ANIQLASH — bu yerda ban yo'q. Verdict qaytaradi.
 """
 
+import asyncio
 import glob
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 from typing import Any
+
+import aiohttp
+
+from gifts_mvp.shared.resilience.retry import external_retry
 
 # ---- NudeNet detektori (bir marta yuklanadi) ----
 _DETECTOR = None
@@ -187,7 +193,20 @@ def drugs_text(text: Any) -> Any:
     return {"drugs": bool(matches), "matches": matches}
 
 
-def cloud_confirm_nsfw(path: Any) -> Any:
+@external_retry()
+async def _sightengine_check(path: str, api_user: str, api_secret: str) -> dict[str, Any]:
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as session:
+        form = aiohttp.FormData()
+        form.add_field("models", "nudity-2.1,recreational_drug")
+        form.add_field("api_user", api_user)
+        form.add_field("api_secret", api_secret)
+        media = await asyncio.to_thread(Path(path).read_bytes)
+        form.add_field("media", media, filename=os.path.basename(path))
+        async with session.post("https://api.sightengine.com/1.0/check.json", data=form) as resp:
+            return await resp.json()
+
+
+async def cloud_confirm_nsfw(path: Any) -> Any:
     """Hybrid: shubhali holatda cloud (Sightengine) tasdig'i.
     API kalit yo'q bo'lsa None qaytaradi (stub). Keyin yoqiladi."""
     api_user = os.getenv("SIGHTENGINE_USER")
@@ -195,18 +214,7 @@ def cloud_confirm_nsfw(path: Any) -> Any:
     if not (api_user and api_secret):
         return None  # kalit yo'q -> cloud o'tkazib yuboriladi
     try:
-        import requests
-
-        r = requests.post(
-            "https://api.sightengine.com/1.0/check.json",
-            files={"media": open(path, "rb")},  # noqa: SIM115 - file closed by the caller or the script's end, as in the original
-            data={
-                "models": "nudity-2.1,recreational_drug",
-                "api_user": api_user,
-                "api_secret": api_secret,
-            },
-            timeout=20,
-        ).json()
+        r = await _sightengine_check(path, api_user, api_secret)
         nud = r.get("nudity", {})
         sexual = max(
             nud.get("sexual_activity", 0), nud.get("sexual_display", 0), nud.get("erotica", 0)
