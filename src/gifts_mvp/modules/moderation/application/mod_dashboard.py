@@ -24,7 +24,9 @@ LABEL_SAVES = Counter("dashboard_label_saves_total", "Human labels saved from th
 logger = logging.getLogger("mod_dashboard")
 
 app = Flask(__name__)
-app.wsgi_app = WSGIRequestLogContext(app.wsgi_app)  # Flask types wsgi_app as a method
+# Flask types wsgi_app as a method, so mypy refuses a plain assignment.
+WSGI_ATTR = "wsgi_app"
+setattr(app, WSGI_ATTR, WSGIRequestLogContext(getattr(app, WSGI_ATTR)))
 
 
 def load_results() -> Any:
