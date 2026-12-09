@@ -1,6 +1,6 @@
 """The log context must survive an error: the framework logs it after the wrapper returned.
 
-Decision 0008.76, the same rule as docs/standards/logging (Kurigram handlers and the WSGI dashboard).
+Decision 0008.76: the same rule as docs/standards/logging, for Kurigram and WSGI.
 """
 
 from collections.abc import Callable
@@ -32,7 +32,9 @@ def test_wsgi_error_keeps_the_request_context() -> None:
     def app(environ: dict[str, Any], start_response: Any) -> list[bytes]:
         raise ValueError("boom")
 
-    def start_response(status: str, headers: list[tuple[str, str]], exc_info: Any = None) -> Callable[[bytes], object]:
+    def start_response(
+        status: str, headers: list[tuple[str, str]], exc_info: Any = None
+    ) -> Callable[[bytes], object]:
         return lambda _body: None
 
     environ = {"REQUEST_METHOD": "GET", "PATH_INFO": "/x", "HTTP_X_REQUEST_ID": "r1"}

@@ -18,6 +18,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 log = logging.getLogger(__name__)
 TELEGRAM_STALE_AFTER = 300.0  # seconds
 PROBE_INTERVAL = 60.0  # seconds
+PROBE_CALL_TIMEOUT_S = 10.0  # a hung Telegram call is abandoned, the next probe still runs
 
 
 class Readiness:
@@ -41,7 +42,8 @@ async def probe_telegram(
     """Make one real Telegram call per interval; only a successful call counts as ready."""
     while True:
         try:
-            await call()
+            async with asyncio.timeout(PROBE_CALL_TIMEOUT_S):
+                await call()
         except Exception as e:
             log.warning("telegram probe failed: %s", type(e).__name__)
         else:
