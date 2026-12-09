@@ -203,7 +203,8 @@ async def _sightengine_check(path: str, api_user: str, api_secret: str) -> dict[
         media = await asyncio.to_thread(Path(path).read_bytes)
         form.add_field("media", media, filename=os.path.basename(path))
         async with session.post("https://api.sightengine.com/1.0/check.json", data=form) as resp:
-            return await resp.json()
+            data: dict[str, Any] = await resp.json()
+            return data
 
 
 async def cloud_confirm_nsfw(path: Any) -> Any:
